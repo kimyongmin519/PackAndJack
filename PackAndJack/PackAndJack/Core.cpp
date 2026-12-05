@@ -25,7 +25,7 @@ void Core::MainUpdate()
 	// 위에서 요청한 Sound요청 밑에서 받아주기
 	GET_SINGLE(SoundManager)->Update();
 }
-bool Core::Init(HWND hWnd, HWND leftWnd, HWND rightWnd)
+bool Core::Init(HWND hWnd, HWND leftWnd, HWND rightWnd, HWND cctvWnd)
 {
 	//코어에서 매니저들이랑 주축이 되는 애들을 Init시켜준다.
 	m_hWnd = hWnd;
@@ -33,6 +33,7 @@ bool Core::Init(HWND hWnd, HWND leftWnd, HWND rightWnd)
 	::SetStretchBltMode(m_hDC, COLORONCOLOR);
 	m_hLeftWnd = leftWnd;
 	m_hRightWnd = rightWnd;
+	m_hCctvWnd = cctvWnd;
 
 	Time::Init();
 	GET_SINGLE(ResourceManager)->Init();
@@ -111,23 +112,51 @@ void Core::CreateBackBuffer()
 
 void Core::MainRender()
 {
+	// 백 버퍼 초기화.
+	if (m_isPackMode)
 	{
-		GDISelector bgSelector(m_hBackDC, BrushType::BGBrush);
+		::PatBlt(
+			m_hBackDC, 0, 0,
+			WINDOW_WIDTH, WINDOW_HEIGHT,
+			BLACKNESS);
+	}
+	else
+	{
+		::BitBlt(
+			m_hBackDC, 0, 0,
+			WINDOW_WIDTH, WINDOW_HEIGHT,
+			m_hBackgroundDC, 0, 0,
+			SRCCOPY);
+	}
 
-		::PatBlt(m_hBackDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, PATCOPY);
-	} //GDI셀럭터가 소멸자로 GDI 딜리트를 관리하기 때문에 코드블럭으로 감싸줘야한다.
-
-	//메인 백버퍼에 백그라운드 버퍼에 있는 내용을 옮겨서 서브창들도 백그라운드가 적용되게.
-	::BitBlt(m_hBackDC, 0, 0,WINDOW_WIDTH, WINDOW_HEIGHT,m_hBackgroundDC, 0, 0,SRCCOPY);
-
+	// 두 모드 모두 백 버퍼에는 맵과 잭을 그림.
 	GET_SINGLE(SceneManager)->Render(m_hBackDC);
 
-	::StretchBlt(m_hDC, 0, 0,WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE,
-		m_hBackDC, 0, 0,WINDOW_WIDTH, WINDOW_HEIGHT,SRCCOPY);
+	if (m_isPackMode)
+	{
+		// 팩 모드에서는 실제 메인 창만 검게 표시.
+		::PatBlt(
+			m_hDC, 0, 0,
+			WINDOW_WIDTH * SCALE,
+			WINDOW_HEIGHT * SCALE,
+			BLACKNESS);
+	}
+	else
+	{
+		::StretchBlt(
+			m_hDC, 0, 0,
+			WINDOW_WIDTH * SCALE,
+			WINDOW_HEIGHT * SCALE,
+			m_hBackDC, 0, 0,
+			WINDOW_WIDTH, WINDOW_HEIGHT,
+			SRCCOPY);
+	}
 
+	//창 렌더
 	DrawSubWindow(m_hLeftWnd);
 	DrawSubWindow(m_hRightWnd);
 
+	DrawCctvWindow();
 }
 
 
@@ -152,7 +181,124 @@ void Core::DrawSubWindow(HWND hWnd)
 	::BitBlt(hdc, 0, 0, width, height,
 		m_hBackgroundDC, 0, 0, SRCCOPY);
 
+	if (hWnd == m_hLeftWnd)
+		GET_SINGLE(SceneManager)->RenderLeftWindow(hdc, area);
+
 	::ReleaseDC(hWnd, hdc);
+}
+
+void Core::SetPackMode(bool enabled)
+{
+	m_isPackMode = enabled;
+
+	if (enabled)
+	{
+		// 전환한 첫 프레임에도 현재 마우스 위치 사용.
+		m_cctvCenter = Input::GetMousePos();
+	}
+	else
+	{
+		if (::IsWindow(m_hCctvWnd))
+			::ShowWindow(m_hCctvWnd, SW_HIDE);
+	}
+}
+
+void Core::DrawCctvWindow()
+{
+	if (!m_isPackMode ||!::IsWindow(m_hCctvWnd) ||m_hBackDC == nullptr)
+		return;
+
+	// 메인 창의 내부 크기
+	RECT mainClient = {};
+	::GetClientRect(m_hWnd, &mainClient);
+
+	int mainWidth = mainClient.right - mainClient.left;
+	int mainHeight = mainClient.bottom - mainClient.top;
+
+	if (mainWidth <= 0 || mainHeight <= 0)
+		return;
+
+	int width = std::min(CCTV_WIDTH, mainWidth);
+	int height = std::min(CCTV_HEIGHT, mainHeight);
+
+	// 백 버퍼 좌표 → 실제 창 내부 픽셀 좌표
+	float outputScaleX = //SCALE 값에 따라 실제 백버퍼 크기와 다를 수 있기 때문에 스케일 값 계산.
+		static_cast<float>(mainWidth) / WINDOW_WIDTH;
+	float outputScaleY =
+		static_cast<float>(mainHeight) / WINDOW_HEIGHT;
+	int centerX =
+		(int)std::lround(m_cctvCenter.x * outputScaleX);
+	int centerY =
+		(int)std::lround(m_cctvCenter.y * outputScaleY);
+
+	// CCTV가 메인 화면 밖으로 나가지 않도록.
+	int left = std::clamp(
+		centerX - width / 2,
+		0, mainWidth - width);
+
+	int top = std::clamp(
+		centerY - height / 2,
+		0, mainHeight - height);
+
+	// 메인 창 내부 좌표 → 모니터 화면 좌표
+	POINT windowPosition = { left, top };
+	::ClientToScreen(m_hWnd, &windowPosition);
+
+	// 실제 위치나 크기가 달라졌을 때만 창 이동
+	RECT currentRect = {};
+	::GetWindowRect(m_hCctvWnd, &currentRect);
+
+	bool positionChanged =
+		currentRect.left != windowPosition.x ||
+		currentRect.top != windowPosition.y ||
+		currentRect.right - currentRect.left != width ||
+		currentRect.bottom - currentRect.top != height;
+
+	if (positionChanged || !::IsWindowVisible(m_hCctvWnd))
+	{
+		::SetWindowPos(
+			m_hCctvWnd,
+			nullptr,
+			windowPosition.x,
+			windowPosition.y,
+			width,
+			height,
+			SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+	}
+
+	// CCTV 아래에 해당하는 백 버퍼 영역
+	float sourceScaleX =
+		static_cast<float>(WINDOW_WIDTH) / mainWidth;
+
+	float sourceScaleY =
+		static_cast<float>(WINDOW_HEIGHT) / mainHeight;
+
+	int srcLeft =
+		(int)std::lround(left * sourceScaleX);
+	int srcTop =
+		(int)std::lround(top * sourceScaleY);
+	int srcRight =
+		(int)std::lround((left + width) * sourceScaleX);
+	int srcBottom =
+		(int)std::lround((top + height) * sourceScaleY);
+
+	HDC cctvDC = ::GetDC(m_hCctvWnd);
+
+	if (cctvDC == nullptr)
+		return;
+
+	::SetStretchBltMode(cctvDC, COLORONCOLOR);
+
+	::StretchBlt(
+		cctvDC,
+		0, 0, width, height,
+		m_hBackDC,
+		srcLeft, srcTop,
+		srcRight - srcLeft,
+		srcBottom - srcTop,
+		SRCCOPY);
+
+	::ReleaseDC(m_hCctvWnd, cctvDC);
 }
 
 void Core::GameLoop()

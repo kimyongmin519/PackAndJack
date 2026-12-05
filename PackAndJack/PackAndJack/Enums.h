@@ -8,6 +8,7 @@ enum class Layer
 	PlayerBullet,
 	EnemyBullet,
 	Effect,
+	Obstacle,
 	END
 };
 
@@ -32,4 +33,10 @@ enum class FontType
 	Prompt,
 	Body,
 	END
+};
+
+enum class ViewMode
+{
+	Jack,
+	Pack
 };

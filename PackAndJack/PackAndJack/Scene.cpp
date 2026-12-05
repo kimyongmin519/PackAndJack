@@ -50,6 +50,17 @@ void Scene::Render(HDC hdc)
 }
 
 
+void Scene::RenderLeftWindow(HDC hdc, const RECT& area)
+{
+	int savedState = ::SaveDC(hdc);
+	if (savedState == 0)
+		return;
+
+	OnRenderLeftWindow(hdc, area);
+
+	::RestoreDC(hdc, savedState);
+}
+
 void Scene::RemoveDeadObjects()
 {
 	vector<std::unique_ptr<Object>> dead;

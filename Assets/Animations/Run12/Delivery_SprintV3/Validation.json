@@ -1,0 +1,126 @@
+{
+  "Pack": {
+    "frameSize": [
+      132,
+      186
+    ],
+    "frameCount": 12,
+    "sheetSize": [
+      1584,
+      186
+    ],
+    "columns": 12,
+    "rows": 1,
+    "fps": 30,
+    "cycleMs": 400,
+    "design": "new forward sprint core / long rear push-off / high knee recovery / large floating hand pumps",
+    "master": {
+      "headSize": [
+        77,
+        68
+      ],
+      "headBlackPixelAreaBeforeRotation": 3612,
+      "headBlackPixelAreaAfterRotation": 3612,
+      "headPosition": [
+        50,
+        44
+      ],
+      "bakedForwardHeadTiltDegrees": 14,
+      "coreForwardLeanFromVerticalDegrees": 55
+    },
+    "bodyHash": "d2b2642d141f414b41d0f6d935bc7b9a769a8fd509cac2b3d2f3581ff6ff52b9",
+    "fixedBodyScale": [
+      1,
+      1
+    ],
+    "bodyAngleNeverChangesBetweenFrames": true,
+    "thighLength": 23,
+    "shinLength": 24,
+    "foregroundRGB": [
+      0,
+      0,
+      0
+    ],
+    "backgroundRGB": [
+      255,
+      0,
+      255
+    ],
+    "framePixelDeltasIncludingLoop": [
+      1044,
+      830,
+      1143,
+      1265,
+      1250,
+      1461,
+      1238,
+      797,
+      1036,
+      1182,
+      1141,
+      1571
+    ]
+  },
+  "Jack": {
+    "frameSize": [
+      132,
+      186
+    ],
+    "frameCount": 12,
+    "sheetSize": [
+      1584,
+      186
+    ],
+    "columns": 12,
+    "rows": 1,
+    "fps": 30,
+    "cycleMs": 400,
+    "design": "new forward sprint core / long rear push-off / high knee recovery / large floating hand pumps",
+    "master": {
+      "headSize": [
+        70,
+        73
+      ],
+      "headBlackPixelAreaBeforeRotation": 3767,
+      "headBlackPixelAreaAfterRotation": 3769,
+      "headPosition": [
+        57,
+        39
+      ],
+      "bakedForwardHeadTiltDegrees": 14,
+      "coreForwardLeanFromVerticalDegrees": 55
+    },
+    "bodyHash": "a3ed84a1fa2d7b31a21444c7f9818f686a06d0cea849a59024383f15dc6ac89a",
+    "fixedBodyScale": [
+      1,
+      1
+    ],
+    "bodyAngleNeverChangesBetweenFrames": true,
+    "thighLength": 23,
+    "shinLength": 24,
+    "foregroundRGB": [
+      0,
+      0,
+      0
+    ],
+    "backgroundRGB": [
+      255,
+      0,
+      255
+    ],
+    "framePixelDeltasIncludingLoop": [
+      1041,
+      760,
+      1165,
+      1305,
+      1254,
+      1479,
+      1205,
+      748,
+      1037,
+      1221,
+      1121,
+      1578
+    ]
+  }
+}

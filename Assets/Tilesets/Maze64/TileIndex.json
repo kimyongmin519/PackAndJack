@@ -1,0 +1,126 @@
+[
+  {
+    "id": 0,
+    "name": "Floor",
+    "column": 0,
+    "row": 0
+  },
+  {
+    "id": 1,
+    "name": "Wall_Isolated",
+    "column": 1,
+    "row": 0,
+    "mask": 0
+  },
+  {
+    "id": 2,
+    "name": "Wall_N",
+    "column": 2,
+    "row": 0,
+    "mask": 1
+  },
+  {
+    "id": 3,
+    "name": "Wall_E",
+    "column": 3,
+    "row": 0,
+    "mask": 2
+  },
+  {
+    "id": 4,
+    "name": "Wall_NE",
+    "column": 4,
+    "row": 0,
+    "mask": 3
+  },
+  {
+    "id": 5,
+    "name": "Wall_S",
+    "column": 5,
+    "row": 0,
+    "mask": 4
+  },
+  {
+    "id": 6,
+    "name": "Wall_NS",
+    "column": 0,
+    "row": 1,
+    "mask": 5
+  },
+  {
+    "id": 7,
+    "name": "Wall_ES",
+    "column": 1,
+    "row": 1,
+    "mask": 6
+  },
+  {
+    "id": 8,
+    "name": "Wall_NES",
+    "column": 2,
+    "row": 1,
+    "mask": 7
+  },
+  {
+    "id": 9,
+    "name": "Wall_W",
+    "column": 3,
+    "row": 1,
+    "mask": 8
+  },
+  {
+    "id": 10,
+    "name": "Wall_NW",
+    "column": 4,
+    "row": 1,
+    "mask": 9
+  },
+  {
+    "id": 11,
+    "name": "Wall_EW",
+    "column": 5,
+    "row": 1,
+    "mask": 10
+  },
+  {
+    "id": 12,
+    "name": "Wall_NEW",
+    "column": 0,
+    "row": 2,
+    "mask": 11
+  },
+  {
+    "id": 13,
+    "name": "Wall_SW",
+    "column": 1,
+    "row": 2,
+    "mask": 12
+  },
+  {
+    "id": 14,
+    "name": "Wall_NSW",
+    "column": 2,
+    "row": 2,
+    "mask": 13
+  },
+  {
+    "id": 15,
+    "name": "Wall_ESW",
+    "column": 3,
+    "row": 2,
+    "mask": 14
+  },
+  {
+    "id": 16,
+    "name": "Wall_NESW",
+    "column": 4,
+    "row": 2,
+    "mask": 15
+  },
+  {
+    "id": 17,
+    "name": "Floor_Detail",
+    "column": 5,
+    "row": 2
+  }
+]

@@ -65,6 +65,12 @@ void SceneManager::Render(HDC hdc)
 }
 
 
+void SceneManager::RenderLeftWindow(HDC hdc, const RECT& area)
+{
+	if (m_curScene != nullptr)
+		m_curScene->RenderLeftWindow(hdc, area);
+}
+
 void SceneManager::RemoveDeadObjects()
 {
 	if (m_curScene != nullptr)

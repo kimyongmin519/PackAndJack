@@ -1,0 +1,58 @@
+{
+  "Pack": {
+    "sheet": [
+      1584,
+      186
+    ],
+    "frame": [
+      132,
+      186
+    ],
+    "frames": 12,
+    "uniqueFrames": 12,
+    "bmpBitsPerPixel": 24,
+    "colors": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        255,
+        0,
+        255
+      ]
+    ],
+    "bodyTemplateInvariant": true,
+    "gifCycleMs": 500,
+    "passed": true
+  },
+  "Jack": {
+    "sheet": [
+      1584,
+      186
+    ],
+    "frame": [
+      132,
+      186
+    ],
+    "frames": 12,
+    "uniqueFrames": 12,
+    "bmpBitsPerPixel": 24,
+    "colors": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        255,
+        0,
+        255
+      ]
+    ],
+    "bodyTemplateInvariant": true,
+    "gifCycleMs": 500,
+    "passed": true
+  }
+}

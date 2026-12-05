@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="192" viewBox="0 0 384 192"><defs><path id="wall-0" d="M14,19 Q14,14 19,14 L45,14 Q50,14 50,19 L50,45 Q50,50 45,50 L19,50 Q14,50 14,45 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-1" d="M50,45 Q50,50 45,50 L19,50 Q14,50 14,45 L14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-2" d="M14,19 Q14,14 19,14 L71,14 Q76,14 76,19 L76,45 Q76,50 71,50 L19,50 Q14,50 14,45 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-3" d="M19,50 Q14,50 14,45 L14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 L50,9 Q50,14 55,14 L71,14 Q76,14 76,19 L76,45 Q76,50 71,50 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-4" d="M14,19 Q14,14 19,14 L45,14 Q50,14 50,19 L50,71 Q50,76 45,76 L19,76 Q14,76 14,71 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-5" d="M50,71 Q50,76 45,76 L19,76 Q14,76 14,71 L14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-6" d="M14,19 Q14,14 19,14 L71,14 Q76,14 76,19 L76,45 Q76,50 71,50 L55,50 Q50,50 50,55 L50,71 Q50,76 45,76 L19,76 Q14,76 14,71 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-7" d="M14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 L50,9 Q50,14 55,14 L71,14 Q76,14 76,19 L76,45 Q76,50 71,50 L55,50 Q50,50 50,55 L50,71 Q50,76 45,76 L19,76 Q14,76 14,71 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-8" d="M45,14 Q50,14 50,19 L50,45 Q50,50 45,50 L-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-9" d="M50,45 Q50,50 45,50 L-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 L9,14 Q14,14 14,9 L14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-10" d="M71,14 Q76,14 76,19 L76,45 Q76,50 71,50 L-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-11" d="M-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 L9,14 Q14,14 14,9 L14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 L50,9 Q50,14 55,14 L71,14 Q76,14 76,19 L76,45 Q76,50 71,50 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-12" d="M45,14 Q50,14 50,19 L50,71 Q50,76 45,76 L19,76 Q14,76 14,71 L14,55 Q14,50 9,50 L-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-13" d="M50,71 Q50,76 45,76 L19,76 Q14,76 14,71 L14,55 Q14,50 9,50 L-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 L9,14 Q14,14 14,9 L14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-14" d="M71,14 Q76,14 76,19 L76,45 Q76,50 71,50 L55,50 Q50,50 50,55 L50,71 Q50,76 45,76 L19,76 Q14,76 14,71 L14,55 Q14,50 9,50 L-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/>
+<path id="wall-15" d="M14,-7 Q14,-12 19,-12 L45,-12 Q50,-12 50,-7 L50,9 Q50,14 55,14 L71,14 Q76,14 76,19 L76,45 Q76,50 71,50 L55,50 Q50,50 50,55 L50,71 Q50,76 45,76 L19,76 Q14,76 14,71 L14,55 Q14,50 9,50 L-7,50 Q-12,50 -12,45 L-12,19 Q-12,14 -7,14 L9,14 Q14,14 14,9 Z" fill="#9d9fa4" stroke="#0f1012" stroke-width="5" stroke-linejoin="round"/></defs><svg x="0" y="0" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/></svg>
+<svg x="64" y="0" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-0"/></svg>
+<svg x="128" y="0" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-1"/></svg>
+<svg x="192" y="0" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-2"/></svg>
+<svg x="256" y="0" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-3"/></svg>
+<svg x="320" y="0" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-4"/></svg>
+<svg x="0" y="64" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-5"/></svg>
+<svg x="64" y="64" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-6"/></svg>
+<svg x="128" y="64" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-7"/></svg>
+<svg x="192" y="64" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-8"/></svg>
+<svg x="256" y="64" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-9"/></svg>
+<svg x="320" y="64" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-10"/></svg>
+<svg x="0" y="128" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-11"/></svg>
+<svg x="64" y="128" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-12"/></svg>
+<svg x="128" y="128" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-13"/></svg>
+<svg x="192" y="128" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-14"/></svg>
+<svg x="256" y="128" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><use href="#wall-15"/></svg>
+<svg x="320" y="128" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#414348"/><path d="M24 32H40" stroke="#494b50" stroke-width="2"/></svg></svg>

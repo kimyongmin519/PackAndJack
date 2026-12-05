@@ -72,6 +72,9 @@ void ResourceManager::RegisterTextures()
 	//에이전트 리소스들
 	LoadTexture(L"Jack", L"Texture\\Jack_Player.bmp");
 	LoadTexture(L"Test_Map", L"Texture\\Test_Map.bmp");
+
+	//맵 리소스
+	LoadTexture(L"TutorialTileset",L"Texture\\Map\\Tutorial_Map\\Tutorial_Map_Tileset.bmp");
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path)

@@ -19,15 +19,17 @@ public:
 
         Vec2 halfView = m_viewSize / 2.f;
 
-        center.x = std::clamp(
-            center.x,
-            halfView.x,
-            MAP_WIDTH - halfView.x);
+        if (m_viewSize.x >= MAP_WIDTH)
+            center.x = MAP_WIDTH / 2.f;
+        else
+        {
+            center.x = std::clamp(center.x,halfView.x,MAP_WIDTH - halfView.x);
+        }
 
-        center.y = std::clamp(
-            center.y,
-            halfView.y,
-            MAP_HEIGHT - halfView.y);
+        if (m_viewSize.y >= MAP_HEIGHT)
+            center.y = MAP_HEIGHT / 2.f;
+        else
+            center.y = std::clamp(center.y, halfView.y, MAP_HEIGHT - halfView.y);
 
         return center;
     }
@@ -55,6 +57,16 @@ public:
     Vec2 ScreenToWorld(Vec2 screenPosition) const
     {
         return screenPosition / GetZoom() + GetViewLeftTop();
+    }
+
+    void SetPosition(Vec2 position)
+    {
+        m_position = position;
+    }
+
+    void SetViewSize(Vec2 viewSize)
+    {
+        m_viewSize = viewSize;
     }
 
 private:

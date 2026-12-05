@@ -1,11 +1,11 @@
 #pragma once
-//#include "Object.h"
-//#include "GameScene.h"
+#include "Vec2.h"
+
 class Core
 {
 	DECLARE_SINGLE(Core);
 public:
-	bool Init(HWND hWnd, HWND leftWnd, HWND rightWnd);
+	bool Init(HWND hWnd, HWND leftWnd, HWND rightWnd, HWND cctvWnd);
 	void GameLoop();
 	void CleanUp();
 private:
@@ -23,6 +23,18 @@ public:
 	}
 	HDC GetTempDC() const { return m_hTempDC; }
 	HDC GetAlphaDC() const { return m_hAlphaDC; }
+public:
+	void SetPackMode(bool enabled);
+	void SetCctvCenter(Vec2 position)
+	{
+		m_cctvCenter = position;
+	}
+	bool GetisPackMode()
+	{
+		return m_isPackMode;
+	}
+private:
+	void DrawCctvWindow();
 private:
 	float		m_physicsAccum = 0.f;
 
@@ -46,6 +58,11 @@ private:
 	//º≠∫Í√¢
 	HWND m_hLeftWnd = nullptr;
 	HWND m_hRightWnd = nullptr;
+	HWND m_hCctvWnd = nullptr;
+
+	Vec2 m_cctvCenter = {};
 	//GameScene m_gameScene;
 	//Object m_obj;
+private:
+	bool m_isPackMode = false;
 };

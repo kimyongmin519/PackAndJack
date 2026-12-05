@@ -20,12 +20,14 @@ public:
 	virtual void Init() = 0; // abstract
 	void Update();
 	void Render(HDC hdc);
+	void RenderLeftWindow(HDC hdc, const RECT& area);
 	void Release();
 	void RemoveDeadObjects();
 	void FixedUpdate(float dt);
 protected:
 	virtual void OnUpdate() {}
 	virtual void OnRender(HDC hdc) {}
+	virtual void OnRenderLeftWindow(HDC hdc, const RECT& area) {}
 	virtual void OnRelease() {}
 public:
 	template<ObjectType T>

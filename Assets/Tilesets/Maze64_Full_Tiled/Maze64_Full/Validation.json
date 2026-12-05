@@ -1,0 +1,21 @@
+{
+  "tileSize": [
+    64,
+    64
+  ],
+  "atlasSize": [
+    512,
+    384
+  ],
+  "tileCount": 48,
+  "wallVariants": 47,
+  "outlineInsidePixels": 5,
+  "wallFillWidth": 64,
+  "realizableNeighborhoods": 4096,
+  "wallWallSeams": 1024,
+  "centralBoundaryPixelChecks": 53248,
+  "rotationalSymmetryTilesChecked": 47,
+  "solidFillPixelsChecked": 4096,
+  "failures": 0,
+  "tiledRenderPixelDifferences": 0
+}

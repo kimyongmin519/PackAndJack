@@ -23,9 +23,12 @@ int Window::Run(HINSTANCE hInstance, int nCmdShow)
     MyRegisterClass();
     Create();
     Show(nCmdShow);
-    if (!GET_SINGLE(Core)->Init(m_hWnd, m_hLeftWnd, m_hRightWnd))
+    if (!GET_SINGLE(Core)->Init(m_hWnd,m_hLeftWnd, m_hRightWnd,m_hCctvWnd))
     {
-        ::MessageBox(m_hWnd, L"초기화 실패", L"ERROR", MB_OK);
+        ::MessageBoxW(
+            m_hWnd, L"초기화 실패", L"ERROR", MB_OK);
+
+        return -1;
     }
     // window(메시지 o), core(메시지 x)
     return MessageLoop();
@@ -91,11 +94,18 @@ void Window::Create()
     HRESULT leftCorner = ::DwmSetWindowAttribute(m_hLeftWnd, //어느 창에 적용할 것 인가?
         DWMWA_WINDOW_CORNER_PREFERENCE,&corner,sizeof(corner)); //어떤 속성?, 그 속성의 주소, 그 속성 설정값의 크기
 
+    //오
     m_hRightWnd = ::CreateWindowExW(0, CLASS_NAME, L"Settings", WS_POPUP,
         mainWndRt.right + SIDE_SUBWINDOW_GAP, mainWndRt.top,
         RIGHT_SUBWINDOW_WIDTH, LEFT_SUBWINDOW_HEGHIT ,m_hWnd, nullptr, m_hInst, nullptr);
     HRESULT rightCorner = ::DwmSetWindowAttribute(m_hRightWnd,
         DWMWA_WINDOW_CORNER_PREFERENCE, &corner, sizeof(corner));
+
+    //CCTV
+    m_hCctvWnd = ::CreateWindowExW(
+        WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,CLASS_NAME, L"CCTV",
+        WS_POPUP | WS_CAPTION,0, 0,CCTV_WIDTH, CCTV_HEIGHT,
+        m_hWnd,nullptr,m_hInst,nullptr);
 }
 
 void Window::UpdateSideWindowPositions()
@@ -164,7 +174,8 @@ LRESULT Window::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         //UpdateSideWindowPositions();
         break;
     case WM_DESTROY:
-        ::PostQuitMessage(0); // WM_QUIT
+        if (hWnd == GET_SINGLE(Core)->GetHwnd()) //메인 창일 때만 종료
+            ::PostQuitMessage(0);
         break;
     default:
         return ::DefWindowProc(hWnd, message, wParam, lParam);

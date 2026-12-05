@@ -31,4 +31,5 @@ private:
 	//¼­ºê Ã¢
 	HWND m_hLeftWnd = nullptr;
 	HWND m_hRightWnd = nullptr;
+	HWND m_hCctvWnd = nullptr;
 };

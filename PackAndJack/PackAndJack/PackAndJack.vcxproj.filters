@@ -48,6 +48,9 @@
     <Filter Include="Engine\05.Component\Phisics">
       <UniqueIdentifier>{59208ff9-32ed-4297-9a71-f97986d93ed9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\07.Module\PhisicsModule">
+      <UniqueIdentifier>{02c8e8d9-b7c6-469b-b873-493e90cdfdc6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -149,6 +152,15 @@
     <ClInclude Include="GameMap.h">
       <Filter>Engine\02.Object</Filter>
     </ClInclude>
+    <ClInclude Include="TileMapData.h">
+      <Filter>Engine\04.Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="Pack.h">
+      <Filter>Engine\02.Object</Filter>
+    </ClInclude>
+    <ClInclude Include="TileRaycast.h">
+      <Filter>Engine\07.Module\PhisicsModule</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="PackAndJack.rc">
@@ -243,6 +255,12 @@
       <Filter>Engine\07.Module</Filter>
     </ClCompile>
     <ClCompile Include="GameMap.cpp">
+      <Filter>Engine\02.Object</Filter>
+    </ClCompile>
+    <ClCompile Include="TileMapData.cpp">
+      <Filter>Engine\04.Resource</Filter>
+    </ClCompile>
+    <ClCompile Include="Pack.cpp">
       <Filter>Engine\02.Object</Filter>
     </ClCompile>
   </ItemGroup>

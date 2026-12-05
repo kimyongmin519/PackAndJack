@@ -1,0 +1,44 @@
+{
+  "Pack": {
+    "source": "C:\\Users\\User\\Pictures\\\ud53d\uc140\uc544\ud2b8\\\ud329\uacfc \uc7ad\\exec-735c07f5-b71a-49f9-a525-1c74101b8c07.png",
+    "cropBox": [
+      223,
+      207,
+      907,
+      865
+    ],
+    "iconSize": [
+      64,
+      64
+    ],
+    "headSize": [
+      58,
+      56
+    ],
+    "horizontalMirror": true,
+    "bmpBitsPerPixel": 24,
+    "exactMagentaBackgroundPixels": 1754,
+    "invalidBackgroundPixels": 0
+  },
+  "Jack": {
+    "source": "C:\\Users\\User\\Pictures\\\ud53d\uc140\uc544\ud2b8\\\ud329\uacfc \uc7ad\\Jack.bmp",
+    "cropBox": [
+      384,
+      253,
+      955,
+      834
+    ],
+    "iconSize": [
+      64,
+      64
+    ],
+    "headSize": [
+      57,
+      58
+    ],
+    "horizontalMirror": false,
+    "bmpBitsPerPixel": 24,
+    "exactMagentaBackgroundPixels": 1722,
+    "invalidBackgroundPixels": 0
+  }
+}
