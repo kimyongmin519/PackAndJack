@@ -1,6 +1,6 @@
 #pragma once
-//class Scene; // 클래스 전방선언
 #include "Scene.h"
+#include "IrisTransition.h"
 template<typename T>
 concept SceneType = std::is_convertible_v<T*, Scene*>;
 class SceneManager
@@ -19,6 +19,9 @@ public:
 public:
 	void LoadScene(const wstring& sceneName);
 	Scene* GetCurScene() const { return m_curScene; }
+public:
+	void TransitionTo(const wstring& sceneName);
+	void NotifyFramePresented();
 private:
 	template<SceneType T>
 	void RegisterScene(const wstring& sceneName)
@@ -31,12 +34,11 @@ private:
 private:
 	Scene* m_curScene = nullptr;
 	Scene* m_nextScene = nullptr;
-	//std::unordered_map<wstring, Scene*> m_scenes;
 	std::unordered_map<wstring, std::unique_ptr<Scene>> m_scenes;
-	// scene
-	// 역할: Scene들을 모아서 관리
-	// 씬 전환, 등록
-	// unordered_map
+private:
+	IrisTransition m_transition;
 
+	Scene* m_transitionScene = nullptr;
+	bool m_coveredPresented = false;
 };
 

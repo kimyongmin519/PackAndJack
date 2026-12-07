@@ -28,17 +28,17 @@ public:
 
         if (layerIndex < 0 ||
             layerIndex >= static_cast<int>(TileLayer::END))
-            return nullptr; //혹시나 잘 못 넣어서 좆되는거 예외처리
+            return nullptr; //혹시나 잘 못 넣어서 좆되는거 예외처리.
 
         if (column < 0 || column >= m_columns ||
             row < 0 || row >= m_rows)
-            return nullptr; //범위를 넘어선 것도 예외처리
+            return nullptr; //범위를 넘어선 것도 예외처리.
 
         return &m_layers[layerIndex][row * m_columns + column];
     }
 
-    int GetColumns() const { return m_columns; }
-    int GetRows() const { return m_rows; }
+    int GetColumns() const { return m_columns; } //맵 전체 행 가져오기.
+    int GetRows() const { return m_rows; } //맵 전체 열 가져오기.
 
     bool Load(const fs::path& filePath);
 
@@ -55,6 +55,19 @@ public:
         return m_rows * m_tileHeight;
     }
 
+    const TileCell* GetCell(TileLayer layer,int column,int row) const
+    {
+        int layerIndex = static_cast<int>(layer);
+
+        if (layerIndex < 0 || layerIndex >= static_cast<int>(TileLayer::END))
+            return nullptr;
+
+        if (column < 0 || column >= m_columns ||
+            row < 0 || row >= m_rows)
+            return nullptr;
+
+        return &m_layers[layerIndex][row * m_columns + column];
+    }
 private:
     int m_columns = 0;
     int m_rows = 0;

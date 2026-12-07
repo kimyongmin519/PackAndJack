@@ -7,6 +7,7 @@
 void Core::MainUpdate()
 {
 	Time::Update();
+	m_viewSwitchNoise.Update(Time::GetUnscaledDT());
 	Input::Update();
 	// 게임 로직
 	GET_SINGLE(SceneManager)->Update();
@@ -39,11 +40,18 @@ bool Core::Init(HWND hWnd, HWND leftWnd, HWND rightWnd, HWND cctvWnd)
 	GET_SINGLE(ResourceManager)->Init();
 	GET_SINGLE(SceneManager)->Init();
 	CreateBackBuffer();
+
+	if (!m_viewSwitchNoise.Init(m_hDC))
+	{
+		CleanUp();
+		return false;
+	}
+
 	return true;
 }
 void Core::CleanUp()
 {
-	//m_gameScene.Release();
+	m_viewSwitchNoise.Release();
 	GET_SINGLE(SceneManager)->Release();
 	GET_SINGLE(ResourceManager)->Release();
 	ReleaseBackBuffer();
@@ -53,19 +61,34 @@ void Core::CleanUp()
 
 void Core::ReleaseBackBuffer()
 {
-	::DeleteDC(m_hAlphaDC);
+	if (m_hAlphaDC != nullptr && m_hOldAlphaBit != nullptr)
+		::SelectObject(m_hAlphaDC, m_hOldAlphaBit);
 	::DeleteObject(m_hAlphaBit);
+	::DeleteDC(m_hAlphaDC);
+	m_hAlphaBit = nullptr;
+	m_hOldAlphaBit = nullptr;
+	m_hAlphaDC = nullptr;
 
-	::DeleteDC(m_hTempDC);
+	if (m_hTempDC != nullptr && m_hOldTempBit != nullptr)
+		::SelectObject(m_hTempDC, m_hOldTempBit);
 	::DeleteObject(m_hTempBit);
+	::DeleteDC(m_hTempDC);
+	m_hTempBit = nullptr;
+	m_hOldTempBit = nullptr;
+	m_hTempDC = nullptr;
 
-	::DeleteDC(m_hBackDC);
+	if (m_hBackDC != nullptr && m_hOldBackBit != nullptr)
+		::SelectObject(m_hBackDC, m_hOldBackBit);
 	::DeleteObject(m_hBackBit);
+	::DeleteDC(m_hBackDC);
+	m_hBackBit = nullptr;
+	m_hOldBackBit = nullptr;
+	m_hBackDC = nullptr;
 
-	::SelectObject(m_hBackgroundDC, m_hOldBackgroundBitmap);
+	if (m_hBackgroundDC != nullptr && m_hOldBackgroundBitmap != nullptr)
+		::SelectObject(m_hBackgroundDC, m_hOldBackgroundBitmap);
 	::DeleteObject(m_hBackgroundBitmap);
 	::DeleteDC(m_hBackgroundDC);
-
 	m_hBackgroundBitmap = nullptr;
 	m_hOldBackgroundBitmap = nullptr;
 	m_hBackgroundDC = nullptr;
@@ -74,15 +97,15 @@ void Core::CreateBackBuffer()
 {
 	m_hBackBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH, WINDOW_HEIGHT);
 	m_hBackDC = ::CreateCompatibleDC(m_hDC);
-	::SelectObject(m_hBackDC, m_hBackBit);
+	m_hOldBackBit = static_cast<HBITMAP>(::SelectObject(m_hBackDC, m_hBackBit));
 
 	m_hTempBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH, WINDOW_HEIGHT);
 	m_hTempDC = ::CreateCompatibleDC(m_hDC);
-	m_hOldTempBit = (HBITMAP)::SelectObject(m_hTempDC, m_hTempBit);
+	m_hOldTempBit = static_cast<HBITMAP>(::SelectObject(m_hTempDC, m_hTempBit));
 
 	m_hAlphaBit = ::CreateCompatibleBitmap(m_hDC, 1, 1);
 	m_hAlphaDC = ::CreateCompatibleDC(m_hDC);
-	m_hOldAlphaBit = (HBITMAP)::SelectObject(m_hAlphaDC, m_hAlphaBit);
+	m_hOldAlphaBit = static_cast<HBITMAP>(::SelectObject(m_hAlphaDC, m_hAlphaBit));
 
 	int screenWidth = ::GetSystemMetrics(SM_CXSCREEN);
 	int screenHeight = ::GetSystemMetrics(SM_CYSCREEN);
@@ -90,8 +113,8 @@ void Core::CreateBackBuffer()
 	m_hBackgroundDC = ::CreateCompatibleDC(m_hDC);
 	m_hBackgroundBitmap = ::CreateCompatibleBitmap(
 		m_hDC, screenWidth, screenHeight);
-	m_hOldBackgroundBitmap = (HBITMAP)::SelectObject(
-		m_hBackgroundDC, m_hBackgroundBitmap);
+	m_hOldBackgroundBitmap = static_cast<HBITMAP>(::SelectObject(
+		m_hBackgroundDC, m_hBackgroundBitmap));
 
 	// 배경 백 버퍼에 한번 색칠해주깅
 	{
@@ -152,6 +175,15 @@ void Core::MainRender()
 			SRCCOPY);
 	}
 
+	RECT mainArea = {};
+
+	if (::GetClientRect(m_hWnd, &mainArea))
+	{
+		m_viewSwitchNoise.Render(m_hDC, mainArea);
+	}
+
+	GET_SINGLE(SceneManager)->NotifyFramePresented();
+
 	//창 렌더
 	DrawSubWindow(m_hLeftWnd);
 	DrawSubWindow(m_hRightWnd);
@@ -205,7 +237,8 @@ void Core::SetPackMode(bool enabled)
 
 void Core::DrawCctvWindow()
 {
-	if (!m_isPackMode ||!::IsWindow(m_hCctvWnd) ||m_hBackDC == nullptr)
+	if (!m_isPackMode ||!::IsWindow(m_hCctvWnd) ||m_hBackDC == nullptr
+		|| m_viewSwitchNoise.IsPlaying())
 		return;
 
 	// 메인 창의 내부 크기
@@ -304,7 +337,6 @@ void Core::DrawCctvWindow()
 void Core::GameLoop()
 {
 	MainUpdate();
-	//
 	MainRender();
 }
 

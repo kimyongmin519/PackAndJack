@@ -8,7 +8,7 @@ GDISelector::GDISelector(HDC hdc, PenType pen)
 	, m_hDefaultFont(nullptr)
 {
 	HPEN hColorPen = GET_SINGLE(ResourceManager)->GetPen(pen);
-	m_hDefaultPen = (HPEN)::SelectObject(hdc, hColorPen);
+	m_hDefaultPen = static_cast<HPEN>(::SelectObject(hdc, hColorPen));
 }
 
 GDISelector::GDISelector(HDC hdc, BrushType brush)
@@ -18,24 +18,26 @@ GDISelector::GDISelector(HDC hdc, BrushType brush)
 	, m_hDefaultFont(nullptr)
 {
 	HBRUSH hColorBrush = GET_SINGLE(ResourceManager)->GetBrush(brush);
-	m_hDefaultBrush = (HBRUSH)::SelectObject(hdc, hColorBrush);
+	m_hDefaultBrush = static_cast<HBRUSH>(::SelectObject(hdc, hColorBrush));
 }
 
 GDISelector::GDISelector(HDC hdc, FontType font)
-	: m_hDC(hdc)
-	, m_hDefaultBrush(nullptr)
+	: m_hDC(hdc), m_hDefaultBrush(nullptr)
 	, m_hDefaultPen(nullptr)
 	, m_hDefaultFont(nullptr)
 {
 	HFONT hfont = GET_SINGLE(ResourceManager)->GetFont(font);
-	m_hDefaultFont = (HFONT)::SelectObject(hdc, hfont);
+	m_hDefaultFont = static_cast<HFONT>(::SelectObject(hdc, hfont));
 	::SetBkMode(hdc, TRANSPARENT);
 }
 
 GDISelector::~GDISelector()
 {
-	::SelectObject(m_hDC, m_hDefaultPen);
-	::SelectObject(m_hDC, m_hDefaultBrush);
-	::SelectObject(m_hDC, m_hDefaultFont);
+	if (m_hDefaultPen != nullptr)
+		::SelectObject(m_hDC, m_hDefaultPen);
+	if (m_hDefaultBrush != nullptr)
+		::SelectObject(m_hDC, m_hDefaultBrush);
+	if (m_hDefaultFont != nullptr)
+		::SelectObject(m_hDC, m_hDefaultFont);
 }
 

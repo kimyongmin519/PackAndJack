@@ -1,10 +1,8 @@
 #include "pch.h"
-
 #pragma push_macro("new")
 #undef new
 #include <tileson.hpp>
 #pragma pop_macro("new")
-
 #include "TileMapData.h"
 #include <utility>
 
@@ -146,8 +144,6 @@ bool TileMapData::Load(const fs::path& filePath)
 				++collisionCellCount;
 		}
 	}
-
-	cout << "Collision cells: " << collisionCellCount << endl;
 
 	return true;
 }

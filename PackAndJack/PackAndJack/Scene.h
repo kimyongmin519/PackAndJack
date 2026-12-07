@@ -26,6 +26,7 @@ public:
 	void FixedUpdate(float dt);
 protected:
 	virtual void OnUpdate() {}
+	virtual void OnRenderBackground(HDC hdc) {}
 	virtual void OnRender(HDC hdc) {}
 	virtual void OnRenderLeftWindow(HDC hdc, const RECT& area) {}
 	virtual void OnRelease() {}

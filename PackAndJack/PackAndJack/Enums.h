@@ -17,6 +17,9 @@ enum class BrushType
 	Hollow,
 	Pink,
 	BGBrush,
+	Black,
+	TitleBackground,
+	Ground,
 	END
 };
 enum class PenType
@@ -25,6 +28,7 @@ enum class PenType
 	Red,
 	Black,
 	White,
+	GroundOutline,
 	END
 };
 enum class FontType
@@ -32,6 +36,8 @@ enum class FontType
 	Title,
 	Prompt,
 	Body,
+	Default,
+	DefaultSmall,
 	END
 };
 

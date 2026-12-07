@@ -47,12 +47,15 @@ ATOM Window::MyRegisterClass()
     wcex.hInstance = m_hInst;
     wcex.hIcon = LoadIcon(m_hInst, MAKEINTRESOURCE(IDC_PACKANDJACK));
     wcex.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wcex.hbrBackground = (HBRUSH)::GetStockObject(WHITE_BRUSH);
+    wcex.hbrBackground = ::CreateSolidBrush(RGB(255, 255, 255));
     wcex.lpszMenuName = nullptr;
     wcex.lpszClassName = CLASS_NAME;
     wcex.hIconSm = LoadIcon(wcex.hInstance, MAKEINTRESOURCE(IDI_SMALL));
 
-    return ::RegisterClassExW(&wcex);
+    ATOM result = ::RegisterClassExW(&wcex);
+    if (result == 0)
+        ::DeleteObject(wcex.hbrBackground);
+    return result;
 }
 
 void Window::Create()

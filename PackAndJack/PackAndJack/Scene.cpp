@@ -26,6 +26,8 @@ void Scene::Update()
 
 void Scene::Render(HDC hdc)
 {
+	OnRenderBackground(hdc);
+
 	auto byZ = [](const std::unique_ptr<Object>& first,
 		const std::unique_ptr<Object>& second)
 		{

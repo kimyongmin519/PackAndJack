@@ -1,5 +1,6 @@
 #pragma once
 #include "Vec2.h"
+#include "ViewSwitchNoise.h"
 
 class Core
 {
@@ -33,6 +34,10 @@ public:
 	{
 		return m_isPackMode;
 	}
+	void PlayViewSwitchNoise()
+	{
+		m_viewSwitchNoise.Play();
+	}
 private:
 	void DrawCctvWindow();
 private:
@@ -50,8 +55,9 @@ private:
 	HBITMAP m_hBackgroundBitmap = nullptr;
 	HBITMAP m_hOldBackgroundBitmap = nullptr;
 	// ∫Ò∆Æ∏ 
-	HBITMAP m_hBackBit;
-	HDC		m_hBackDC;
+	HBITMAP m_hBackBit = nullptr;
+	HBITMAP m_hOldBackBit = nullptr;
+	HDC		m_hBackDC = nullptr;
 	HWND	m_hWnd;
 	HDC		m_hDC;
 
@@ -63,6 +69,8 @@ private:
 	Vec2 m_cctvCenter = {};
 	//GameScene m_gameScene;
 	//Object m_obj;
+
+	ViewSwitchNoise m_viewSwitchNoise;
 private:
 	bool m_isPackMode = false;
 };

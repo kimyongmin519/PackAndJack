@@ -11,7 +11,9 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GameMap.cpp;D:\C++Project\Pack
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GameScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\GameScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GDISelector.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\GDISelector.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Input.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Input.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\IrisTransition.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\IrisTransition.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\main.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\main.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\MoveTween.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\MoveTween.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Object.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Object.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Pack.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Pack.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\pch.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\pch.obj
@@ -23,7 +25,13 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SceneManager.cpp;D:\C++Project
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SoundManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\SoundManager.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Texture.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Texture.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TileMapData.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TileMapData.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TileRaycast.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TileRaycast.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Time.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Time.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TitleScene.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleIntroScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TitleIntroScene.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleRunner.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TitleRunner.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleJack.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TitleJack.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitlePack.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TitlePack.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Utils.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Utils.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\ViewSwitchNoise.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\ViewSwitchNoise.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Window.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Window.obj

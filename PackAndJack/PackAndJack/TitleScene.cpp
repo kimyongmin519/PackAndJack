@@ -1,11 +1,15 @@
 #include "pch.h"
 #include "TitleScene.h"
+#include "TitleIntroScene.h"
+#include "TitleRunner.h"
 #include "Time.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
+#include "Core.h"
 #include "Vec2.h"
 
 constexpr float STARTTEX_BLINK_INTERVAL = 0.5f;
+constexpr BYTE TITLE_BACKGROUND_DIM_ALPHA = 128;
 
 void TitleScene::Init()
 {
@@ -16,10 +20,8 @@ void TitleScene::Init()
 	//ÅØ½ºÃÄ ¼¼ÆÃ
 	m_logoTex = GET_SINGLE(ResourceManager)->GetTexture(L"Logo");
 
-	m_titleFont = ::CreateFontW(-32, 0, 0, 0,
-		FW_BOLD, FALSE, FALSE, FALSE,
-		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"¸¼Àº °íµñ");
+	InitRender();
+
 
 }
 
@@ -33,26 +35,136 @@ void TitleScene::OnUpdate()
 	}
 
 	if (GET_KEYDOWN(Key::ENTER))
-		GET_SINGLE(SceneManager)->LoadScene(L"MainGame");
+		GET_SINGLE(SceneManager)->LoadScene(L"TitleIntro");
 }
 
 void TitleScene::OnRender(HDC hdc)
 {
-	Utils::DrawTextureAlpha(hdc, m_logoTex, { WINDOW_WIDTH / 1.95, WINDOW_HEIGHT / 2.6f }
+	Utils::DrawTextureAlpha(hdc, m_logoTex, { WINDOW_WIDTH / 2, WINDOW_HEIGHT / 3.f }
 		, { m_logoTex->GetWidth(), m_logoTex->GetHeight() }, 255); 
 
 
 	if (m_showPrompt)
 	{
-		HFONT oldFont = (HFONT)SelectObject(hdc, m_titleFont);
-		Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH / 2, WINDOW_HEIGHT / 1.35f }, { WINDOW_WIDTH, WINDOW_HEIGHT },
+		GDISelector fontSelector(hdc, FontType::Default);
+		Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH / 2, WINDOW_HEIGHT / 1.5f }, { WINDOW_WIDTH, WINDOW_HEIGHT },
 			L"PRESS ANY KEY", RGB(255, 255, 255));
 
-		SelectObject(hdc, oldFont);
 	}
+}
+
+TitleScene::~TitleScene()
+{
+	ReleaseRenderCache();
+}
+
+void TitleScene::InitRender()
+{
+	ReleaseRenderCache();
+
+	HDC referenceDC = GET_SINGLE(Core)->GetMainDC();
+	if (referenceDC == nullptr)
+		return;
+
+	m_hBackgroundCacheDC = ::CreateCompatibleDC(referenceDC);
+	if (m_hBackgroundCacheDC == nullptr)
+		return;
+
+	m_hBackgroundCacheBitmap = ::CreateCompatibleBitmap(
+		referenceDC, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+	if (m_hBackgroundCacheBitmap == nullptr)
+	{
+		ReleaseRenderCache();
+		return;
+	}
+
+	m_hOldBackgroundCacheBitmap = static_cast<HBITMAP>(
+		::SelectObject(m_hBackgroundCacheDC, m_hBackgroundCacheBitmap));
+
+	if (m_hOldBackgroundCacheBitmap == nullptr ||
+		m_hOldBackgroundCacheBitmap == reinterpret_cast<HBITMAP>(HGDI_ERROR))
+	{
+		m_hOldBackgroundCacheBitmap = nullptr;
+		ReleaseRenderCache();
+		return;
+	}
+
+	RECT area = { 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT };
+	HBRUSH backgroundBrush =
+		GET_SINGLE(ResourceManager)->GetBrush(BrushType::BGBrush);
+	::FillRect(m_hBackgroundCacheDC, &area, backgroundBrush);
+
+	const Vec2 center = { WINDOW_WIDTH * 0.5f, WINDOW_HEIGHT * 0.5f };
+	const Vec2 size = { WINDOW_WIDTH, WINDOW_HEIGHT };
+
+	Utils::DrawTexture(m_hBackgroundCacheDC, m_titleTex, center, size);
+	Utils::DrawAlpha(m_hBackgroundCacheDC, center, size,
+		RGB(0, 0, 0), TITLE_BACKGROUND_DIM_ALPHA);
+
+	const float groundY = WINDOW_HEIGHT * RUN_HEIGHT_RATIO + GROUND_Y_OFFSET;
+	RECT groundArea = {
+		0,
+		static_cast<LONG>(std::lround(groundY)),
+		WINDOW_WIDTH,
+		WINDOW_HEIGHT
+	};
+
+	HPEN outlinePen = ::CreatePen(PS_SOLID, 5, RGB(0, 0, 0));
+	if (outlinePen == nullptr)
+		return;
+
+	HBRUSH groundBrush = ::CreateSolidBrush(RGB(65, 30, 10));
+	if (groundBrush == nullptr)
+	{
+		::DeleteObject(outlinePen);
+		return;
+	}
+	HBRUSH oldBrush = static_cast<HBRUSH>(
+		::SelectObject(m_hBackgroundCacheDC, groundBrush));
+	HPEN oldPen = static_cast<HPEN>(
+		::SelectObject(m_hBackgroundCacheDC, outlinePen));
+
+	::Rectangle(m_hBackgroundCacheDC, groundArea.left, groundArea.top,
+		groundArea.right, groundArea.bottom);
+
+	::SelectObject(m_hBackgroundCacheDC, oldPen);
+	::SelectObject(m_hBackgroundCacheDC, oldBrush);
+	::DeleteObject(groundBrush);
+	::DeleteObject(outlinePen);
+}
+
+void TitleScene::OnRenderBackground(HDC hdc)
+{
+	if (m_hBackgroundCacheDC == nullptr)
+		return;
+
+	::BitBlt(hdc, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT,
+		m_hBackgroundCacheDC, 0, 0, SRCCOPY);
 }
 
 void TitleScene::OnRelease()
 {
-	::DeleteObject(m_titleFont);
+	ReleaseRenderCache();
+	m_logoTex = nullptr;
+	m_titleTex = nullptr;
+}
+
+void TitleScene::ReleaseRenderCache()
+{
+	if (m_hBackgroundCacheDC != nullptr &&
+		m_hOldBackgroundCacheBitmap != nullptr)
+	{
+		::SelectObject(m_hBackgroundCacheDC, m_hOldBackgroundCacheBitmap);
+	}
+
+	if (m_hBackgroundCacheBitmap != nullptr)
+		::DeleteObject(m_hBackgroundCacheBitmap);
+
+	if (m_hBackgroundCacheDC != nullptr)
+		::DeleteDC(m_hBackgroundCacheDC);
+
+	m_hBackgroundCacheDC = nullptr;
+	m_hBackgroundCacheBitmap = nullptr;
+	m_hOldBackgroundCacheBitmap = nullptr;
 }

@@ -20,9 +20,11 @@ private:
 private:
 	HBITMAP m_hFlipBit = nullptr;   // 좌우 거울 도화지
 	HDC     m_hFlipDC = nullptr;
+	HBITMAP m_hOldFlipBit = nullptr;
 	HBITMAP m_hMaskBit = nullptr;
 	HBITMAP m_hBit = nullptr; // 도화지
 	HDC		m_hDC = nullptr;
+	HBITMAP m_hOldBit = nullptr;
 	BITMAP  m_bitInfo = {};
 };
 

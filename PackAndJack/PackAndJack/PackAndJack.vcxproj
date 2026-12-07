@@ -152,12 +152,15 @@
     <ClInclude Include="Component.h" />
     <ClInclude Include="Core.h" />
     <ClInclude Include="Defines.h" />
+    <ClInclude Include="Ease.h" />
     <ClInclude Include="Enums.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="GameMap.h" />
     <ClInclude Include="GameScene.h" />
     <ClInclude Include="GDISelector.h" />
     <ClInclude Include="Input.h" />
+    <ClInclude Include="IrisTransition.h" />
+    <ClInclude Include="MoveTween.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="Pack.h" />
     <ClInclude Include="pch.h" />
@@ -175,8 +178,13 @@
     <ClInclude Include="TileRaycast.h" />
     <ClInclude Include="Time.h" />
     <ClInclude Include="TitleScene.h" />
+    <ClInclude Include="TitleIntroScene.h" />
+    <ClInclude Include="TitleRunner.h" />
+    <ClInclude Include="TitleJack.h" />
+    <ClInclude Include="TitlePack.h" />
     <ClInclude Include="Utils.h" />
     <ClInclude Include="Vec2.h" />
+    <ClInclude Include="ViewSwitchNoise.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>
   <ItemGroup>
@@ -200,7 +208,9 @@
     <ClCompile Include="GameScene.cpp" />
     <ClCompile Include="GDISelector.cpp" />
     <ClCompile Include="Input.cpp" />
+    <ClCompile Include="IrisTransition.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MoveTween.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="Pack.cpp" />
     <ClCompile Include="pch.cpp">
@@ -215,9 +225,15 @@
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="TileMapData.cpp" />
+    <ClCompile Include="TileRaycast.cpp" />
     <ClCompile Include="Time.cpp" />
     <ClCompile Include="TitleScene.cpp" />
+    <ClCompile Include="TitleIntroScene.cpp" />
+    <ClCompile Include="TitleRunner.cpp" />
+    <ClCompile Include="TitleJack.cpp" />
+    <ClCompile Include="TitlePack.cpp" />
     <ClCompile Include="Utils.cpp" />
+    <ClCompile Include="ViewSwitchNoise.cpp" />
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

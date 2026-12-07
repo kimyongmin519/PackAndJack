@@ -51,6 +51,9 @@
     <Filter Include="Engine\07.Module\PhisicsModule">
       <UniqueIdentifier>{02c8e8d9-b7c6-469b-b873-493e90cdfdc6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\02.Object\TileSceneOnly">
+      <UniqueIdentifier>{61aec63e-f7b6-436e-a07f-5d694cca8559}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -143,6 +146,18 @@
     <ClInclude Include="TitleScene.h">
       <Filter>Engine\03.Scene</Filter>
     </ClInclude>
+    <ClInclude Include="TitleIntroScene.h">
+      <Filter>Engine\03.Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="TitleRunner.h">
+      <Filter>Engine\02.Object\TileSceneOnly</Filter>
+    </ClInclude>
+    <ClInclude Include="TitleJack.h">
+      <Filter>Engine\02.Object\TileSceneOnly</Filter>
+    </ClInclude>
+    <ClInclude Include="TitlePack.h">
+      <Filter>Engine\02.Object\TileSceneOnly</Filter>
+    </ClInclude>
     <ClInclude Include="Jack.h">
       <Filter>Engine\02.Object</Filter>
     </ClInclude>
@@ -160,6 +175,18 @@
     </ClInclude>
     <ClInclude Include="TileRaycast.h">
       <Filter>Engine\07.Module\PhisicsModule</Filter>
+    </ClInclude>
+    <ClInclude Include="IrisTransition.h">
+      <Filter>Engine\06.UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Ease.h">
+      <Filter>Engine\07.Module</Filter>
+    </ClInclude>
+    <ClInclude Include="MoveTween.h">
+      <Filter>Engine\07.Module</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewSwitchNoise.h">
+      <Filter>Engine\06.UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -248,6 +275,18 @@
     <ClCompile Include="TitleScene.cpp">
       <Filter>Engine\03.Scene</Filter>
     </ClCompile>
+    <ClCompile Include="TitleIntroScene.cpp">
+      <Filter>Engine\03.Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="TitleRunner.cpp">
+      <Filter>Engine\02.Object\TileSceneOnly</Filter>
+    </ClCompile>
+    <ClCompile Include="TitleJack.cpp">
+      <Filter>Engine\02.Object\TileSceneOnly</Filter>
+    </ClCompile>
+    <ClCompile Include="TitlePack.cpp">
+      <Filter>Engine\02.Object\TileSceneOnly</Filter>
+    </ClCompile>
     <ClCompile Include="Jack.cpp">
       <Filter>Engine\02.Object</Filter>
     </ClCompile>
@@ -262,6 +301,18 @@
     </ClCompile>
     <ClCompile Include="Pack.cpp">
       <Filter>Engine\02.Object</Filter>
+    </ClCompile>
+    <ClCompile Include="TileRaycast.cpp">
+      <Filter>Engine\07.Module\PhisicsModule</Filter>
+    </ClCompile>
+    <ClCompile Include="IrisTransition.cpp">
+      <Filter>Engine\06.UI</Filter>
+    </ClCompile>
+    <ClCompile Include="MoveTween.cpp">
+      <Filter>Engine\07.Module</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewSwitchNoise.cpp">
+      <Filter>Engine\06.UI</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -41,7 +41,7 @@ constexpr int RIGHT_SUBWINDOW_HEGHIT = TILE * 5;
 constexpr int SIDE_SUBWINDOW_GAP = 10;
 
 constexpr int CCTV_WIDTH = 320;
-constexpr int CCTV_HEIGHT = 180;
+constexpr int CCTV_HEIGHT = 200;
 
 //스테이지들 세팅값들
 constexpr float MAP_WIDTH = 1344.f;

@@ -12,13 +12,21 @@ bool ResourceManager::Init()
 	RegisterTextures();
 	RegisterBrushes();
 	RegisterPens();
+	RegisterFonts();
 	return true;
 }
 void ResourceManager::RegisterBrushes()
 {
 	m_brushes[(int)BrushType::Pink] = ::CreateSolidBrush(RGB(255, 0, 255));
-	m_brushes[(int)BrushType::Hollow] = (HBRUSH)::GetStockObject(HOLLOW_BRUSH);
+
+	LOGBRUSH hollowBrush = {};
+	hollowBrush.lbStyle = BS_HOLLOW;
+	m_brushes[(int)BrushType::Hollow] = ::CreateBrushIndirect(&hollowBrush);
+
 	m_brushes[(int)BrushType::BGBrush] = ::CreateSolidBrush(RGB(30, 30, 40));
+	m_brushes[(int)BrushType::Black] = ::CreateSolidBrush(RGB(0, 0, 0));
+	m_brushes[(int)BrushType::TitleBackground] = ::CreateSolidBrush(RGB(245, 210, 0));
+	m_brushes[(int)BrushType::Ground] = ::CreateSolidBrush(RGB(30, 30, 30));
 }
 
 void ResourceManager::RegisterPens()
@@ -27,11 +35,20 @@ void ResourceManager::RegisterPens()
 	m_pens[(int)PenType::Red] = ::CreatePen(PS_SOLID, 1, RGB(255, 0, 0));
 	m_pens[(int)PenType::Black] = ::CreatePen(PS_SOLID, 1, RGB(255, 255, 255));
 	m_pens[(int)PenType::White] = ::CreatePen(PS_SOLID, 1, RGB(0, 0, 0));
+	m_pens[(int)PenType::GroundOutline] = ::CreatePen(PS_SOLID, 5, RGB(0, 0, 0));
 }
 
 void ResourceManager::RegisterFonts()
 {
-	//쓸 폰트들 여기서 정의
+	m_fonts[static_cast<size_t>(FontType::Default)] = ::CreateFontW(-32, 0, 0, 0,
+		FW_BOLD, FALSE, FALSE, FALSE,
+		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"맑은 고딕");
+
+	m_fonts[static_cast<size_t>(FontType::DefaultSmall)] = ::CreateFontW(-20, 0, 0, 0,
+		FW_BOLD, FALSE, FALSE, FALSE,
+		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"맑은 고딕");
 }
 
 void ResourceManager::Release()
@@ -40,7 +57,7 @@ void ResourceManager::Release()
 	{
 		::DeleteObject(m_pens[i]);
 	}
-	for (int i = 1; i < (int)BrushType::END; ++i)
+	for (int i = 0; i < (int)BrushType::END; ++i)
 	{
 		::DeleteObject(m_brushes[i]);
 	}
@@ -68,6 +85,9 @@ void ResourceManager::RegisterTextures()
 {
 	//여기다가 불러올 리소스 넣기
 	LoadTexture(L"Logo", L"Texture\\Logo.bmp");
+	LoadTexture(L"LogoBlackWhite", L"Texture\\Title_Only\\Logo_BlackWhite.bmp");
+	LoadTexture(L"TitleJackRun", L"Texture\\Title_Only\\Jack_Run.bmp");
+	LoadTexture(L"TitlePackRun", L"Texture\\Title_Only\\Pack_Run.bmp");
 
 	//에이전트 리소스들
 	LoadTexture(L"Jack", L"Texture\\Jack_Player.bmp");
@@ -75,6 +95,13 @@ void ResourceManager::RegisterTextures()
 
 	//맵 리소스
 	LoadTexture(L"TutorialTileset",L"Texture\\Map\\Tutorial_Map\\Tutorial_Map_Tileset.bmp");
+	
+	//UI
+	LoadTexture(L"Jack_Icon", L"Texture\\UI\\Jack_Icon.bmp");
+	LoadTexture(L"Pack_Icon", L"Texture\\UI\\Pack_Icon.bmp");
+
+	
+
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path)
