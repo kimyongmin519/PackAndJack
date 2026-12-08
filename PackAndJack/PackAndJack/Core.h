@@ -6,7 +6,7 @@ class Core
 {
 	DECLARE_SINGLE(Core);
 public:
-	bool Init(HWND hWnd, HWND leftWnd, HWND rightWnd, HWND cctvWnd);
+	bool Init(HWND hWnd, HWND cctvWnd);
 	void GameLoop();
 	void CleanUp();
 private:
@@ -62,8 +62,6 @@ private:
 	HDC		m_hDC;
 
 	//º≠∫Í√¢
-	HWND m_hLeftWnd = nullptr;
-	HWND m_hRightWnd = nullptr;
 	HWND m_hCctvWnd = nullptr;
 
 	Vec2 m_cctvCenter = {};

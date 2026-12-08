@@ -36,6 +36,16 @@ public:
 	{
 		return GetState(key) == KeyState::UP;
 	}
+	static bool GetAnyKeyDown()
+	{
+		// Keyboard keys only; held keys and mouse buttons do not trigger this.
+		for (UINT vk = VK_BACK; vk < KEY_COUNT; ++vk)
+		{
+			if (m_keys[vk] == KeyState::DOWN)
+				return true;
+		}
+		return false;
+	}
 	static Vec2 GetMousePos() { return m_mousePos; }
 	static float GetWheel() { return m_wheel; }
 private:

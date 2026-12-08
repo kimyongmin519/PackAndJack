@@ -48,7 +48,10 @@ void TitleIntroScene::OnUpdate()
 		m_firstMoveEnd = true;
 		RenderSubSpotlightMoveTwo();
 	}
-	if (m_elapsed >= INTRO_DURATION)
+	if (Input::GetAnyKeyDown() || m_elapsed >= INTRO_DURATION ||
+		GET_KEYDOWN(Key::LBUTTON) ||
+		GET_KEYDOWN(Key::RBUTTON) ||
+		GET_KEYDOWN(Key::MBUTTON))
 	{
 		m_transitionRequested = true;
 

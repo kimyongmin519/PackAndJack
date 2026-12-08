@@ -4,6 +4,7 @@
 #include "TitleScene.h"
 #include "TitleIntroScene.h"
 #include "GameScene.h"
+#include "SubWindowManager.h"
 
 void SceneManager::Init()
 {
@@ -58,6 +59,7 @@ void SceneManager::NotifyFramePresented()
 void SceneManager::Release()
 {
 	GET_SINGLE(CollisionManager)->Clear();
+	GET_SINGLE(SubWindowManager)->SetScene(nullptr);
 	if (m_curScene != nullptr)
 		m_curScene->Release();
 	m_scenes.clear();
@@ -86,10 +88,13 @@ void SceneManager::Render(HDC hdc)
 }
 
 
-void SceneManager::RenderLeftWindow(HDC hdc, const RECT& area)
+void SceneManager::RenderPovWindow(HDC hdc, const RECT& area)
 {
 	if (m_curScene != nullptr)
-		m_curScene->RenderLeftWindow(hdc, area);
+	{
+		m_curScene->RenderSubWindow(
+			SubWindowType::Pov, hdc, area);
+	}
 }
 
 void SceneManager::RemoveDeadObjects()
@@ -129,6 +134,7 @@ void SceneManager::Flush()
 
 	Time::Reset();
 
+	GET_SINGLE(SubWindowManager)->SetScene(m_curScene);
 	m_curScene->Init();
 	m_curScene->Flush();
 

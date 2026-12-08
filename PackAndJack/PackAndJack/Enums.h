@@ -38,6 +38,7 @@ enum class FontType
 	Body,
 	Default,
 	DefaultSmall,
+	Description,
 	END
 };
 
@@ -45,4 +46,18 @@ enum class ViewMode
 {
 	Jack,
 	Pack
+};
+
+enum class EquimentType
+{
+	Flashlight,
+	MoneyBag
+};
+
+enum class SubWindowType
+{
+	Pov,
+	Item,
+	Settings,
+	END
 };

@@ -34,7 +34,10 @@ void TitleScene::OnUpdate()
 		m_showPrompt = !m_showPrompt;
 	}
 
-	if (GET_KEYDOWN(Key::ENTER))
+	if (Input::GetAnyKeyDown() ||
+		GET_KEYDOWN(Key::LBUTTON) ||
+		GET_KEYDOWN(Key::RBUTTON) ||
+		GET_KEYDOWN(Key::MBUTTON))
 		GET_SINGLE(SceneManager)->LoadScene(L"TitleIntro");
 }
 

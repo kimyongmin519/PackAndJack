@@ -23,6 +23,7 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Rigidbody.cpp;D:\C++Project\Pa
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Scene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Scene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SceneManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\SceneManager.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SoundManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\SoundManager.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SubWindowManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\SubWindowManager.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Texture.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Texture.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TileMapData.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TileMapData.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TileRaycast.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TileRaycast.obj
@@ -33,5 +34,6 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleRunner.cpp;D:\C++Project\
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleJack.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TitleJack.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitlePack.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\TitlePack.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Utils.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Utils.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Valuable.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Valuable.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\ViewSwitchNoise.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\ViewSwitchNoise.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Window.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Release\PackAndJack\Window.obj

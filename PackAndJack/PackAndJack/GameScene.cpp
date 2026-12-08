@@ -8,6 +8,8 @@
 #include "Jack.h"
 #include "Core.h"
 #include "TileRaycast.h"
+#include "Valuable.h"
+#include "SubWindowManager.h"
 #include <cmath>
 #include <numbers>
 
@@ -16,6 +18,8 @@ void GameScene::Init()
     //텍스쳐 로드
     m_jackIcon = GET_SINGLE(ResourceManager)->GetTexture(L"Jack_Icon");
     m_packIcon = GET_SINGLE(ResourceManager)->GetTexture(L"Pack_Icon");
+    m_flashlightIcon = GET_SINGLE(ResourceManager)->GetTexture(L"Flashlight_Icon");
+    m_moneyBagIcon = GET_SINGLE(ResourceManager)->GetTexture(L"MoneyBag_Icon");
 
     // 맵
     m_map = AddObject<GameMap>(Layer::BackGround);
@@ -34,7 +38,7 @@ void GameScene::Init()
 
         ::MessageBoxW(
             nullptr,
-            L"튜토리얼 타일맵 로딩 실패",
+            L"타일맵 로딩 실패",
             L"ERROR",
             MB_OK);
 
@@ -71,10 +75,28 @@ void GameScene::Init()
         WINDOW_HEIGHT / fitZoom
     });
 
+    //창
+    GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::Pov, true);
+    GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::Item, true);
+
+
+    SpawnVaulable();
+
     m_pack->SetCamera(&m_packCamera);
 
     // 처음에는 잭으로.
     ChangeView(ViewMode::Jack);
+}
+
+void GameScene::SpawnVaulable()
+{
+    Valuable* valuable = AddObject<Valuable>(Layer::Default);
+
+    valuable->SetPos(m_jack->GetPos() + Vec2{ 0, 300.f });
+    valuable->SetSize({ 40.f, 40.f });
+    valuable->SetJack(m_jack);
+
+    m_valuables.push_back(valuable);
 }
 
 void GameScene::OnUpdate()
@@ -103,13 +125,13 @@ void GameScene::OnRelease()
     m_map = nullptr;
     m_jack = nullptr;
     m_pack = nullptr;
+
+    m_valuables.clear();
 }
 
 void GameScene::ChangeView(ViewMode mode)
 {
-    if (m_map == nullptr ||
-        m_jack == nullptr ||
-        m_pack == nullptr)
+    if (m_map == nullptr ||  m_jack == nullptr || m_pack == nullptr)
         return;
 
     m_viewMode = mode;
@@ -124,6 +146,10 @@ void GameScene::ChangeView(ViewMode mode)
     // 현재 시점으로 맵과 잭을 그림
     m_map->SetCamera(m_activeCamera);
     m_jack->SetCamera(m_activeCamera);
+    for (Valuable* valuable : m_valuables)
+    {
+        valuable->SetCamera(m_activeCamera);
+    }
 
     // 입력 전환
     m_jack->SetMoveEnabled(!isPack);
@@ -132,7 +158,22 @@ void GameScene::ChangeView(ViewMode mode)
     GET_SINGLE(Core)->SetPackMode(isPack); // 실제 메인 창 출력 전환
 }
 
-void GameScene::OnRenderLeftWindow(HDC hdc, const RECT& area)
+void GameScene::OnRenderSubWindow(SubWindowType type, HDC hdc, const RECT& area)
+{
+    switch (type)
+    {
+    case SubWindowType::Pov:
+        RenderPovContent(hdc, area);
+        break;
+    case SubWindowType::Item:
+        RenderItemContent(hdc, area);
+        break;
+    default:
+        break;
+    }
+}
+
+void GameScene::RenderPovContent(HDC hdc, const RECT& area)
 {
     const bool isJack = m_viewMode == ViewMode::Jack;
 
@@ -174,6 +215,63 @@ void GameScene::OnRenderLeftWindow(HDC hdc, const RECT& area)
     }
 }
 
+void GameScene::RenderItemContent(HDC hdc, const RECT& area)
+{
+    if (m_jack == nullptr)
+        return;
+
+    const bool isFlashlight = m_jack->IsFlashlightEquipped();
+    const wchar_t* itemName = isFlashlight ? L"손전등" : L"돈 가방";
+    const wchar_t* hintText = isFlashlight? L"우클릭으로 돈 가방 들기" : L"우클릭으로 손전등 들기";
+    const Texture* icon = isFlashlight ? m_flashlightIcon : m_moneyBagIcon;
+
+    const LONG width = area.right - area.left;
+    const LONG height = area.bottom - area.top;
+
+    //아이콘
+    if (icon != nullptr)
+    {
+        const float iconSize = 84.f;
+
+        const Vec2 iconPosition = {area.left + width * 0.5f, area.top + height * 0.325f};
+
+        Utils::DrawTexture(hdc,
+            icon,
+            iconPosition,
+            { iconSize, iconSize });
+    }
+
+    //텍스트
+    ::SetBkMode(hdc, TRANSPARENT);
+    {
+        GDISelector fontSelector(hdc, FontType::DefaultSmall);
+        ::SetTextColor(hdc, RGB(255, 255, 255));
+
+        RECT itemArea = area;
+        itemArea.top = area.top + height * 3 / 5;
+        itemArea.bottom = area.top + height * 3 / 3.5f;
+
+        ::DrawTextW(hdc, itemName, -1, &itemArea,
+            DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    }
+
+    {
+        GDISelector fontSelector(hdc, FontType::Description);
+        ::SetTextColor(hdc, RGB(180, 180, 180));
+
+        RECT hintArea = area;
+        hintArea.left += 4;
+        hintArea.right -= 4;
+        hintArea.top = area.top + height * 3 / 3.5f;
+        hintArea.bottom = area.bottom;
+
+        ::DrawTextW(hdc, hintText, -1, &hintArea,
+            DT_CENTER | DT_WORDBREAK);
+    }
+
+    // 제목 아래부터 장비 이름 위까지는 아이콘 영역으로 비워둔다.
+}
+
 void GameScene::OnRender(HDC hdc)
 {
     bool returnFlag;
@@ -188,46 +286,47 @@ void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
         m_jack == nullptr || m_map == nullptr)
         return;
 
-    const std::vector<POINT> points = BuildJackSightPolygon();
+    const std::vector<POINT> points = BuildJackNearSightPolygon();
 
     if (points.size() < 3) //최소 3개의 포인트가 있어야 시야각을 그릴 수 있기 때문에.
         return;
 
     //실제로 보이는 영역.
-    HRGN sightRegion = ::CreatePolygonRgn(points.data(), //Region(Rgn)은 화면에서 특정 영역의 모양을 표현하는 GDI이며 HRGN은 영역 자체에 접근하는 핸들이다.
+    HRGN sightRgn = ::CreatePolygonRgn(points.data(), //Region(Rgn)은 화면에서 특정 영역의 모양을 표현하는 GDI이며 HRGN은 영역 자체에 접근하는 핸들이다.
         static_cast<int>(points.size()), WINDING); //points.data는 벡터가 저장한 원소 배열의 시작 포인터를 반환한다.
     //WINDING 매크로는 어느 부분을 다각형 내부로 판단할 것인가를 판별하는 규칙 중 하나인데 어려워서 걍 이거 고정으로 쓸려고 한다
 
-    if (sightRegion == nullptr)
+    if (sightRgn == nullptr)
         return;
 
-    const std::vector<POINT> nearPoints = BuildJackNearSightPolygon();
-
-    if (nearPoints.size() < 3)
+    if (m_jack->IsFlashlightEquipped())
     {
-        ::DeleteObject(sightRegion);
-        return;
-    }
+        const std::vector<POINT> flashlightPoints = BuildJackSightPolygon();
 
-    HRGN nearRegion = ::CreatePolygonRgn(nearPoints.data(),
-        static_cast<int>(nearPoints.size()), WINDING);
+        if (flashlightPoints.size() < 3)
+        {
+            ::DeleteObject(sightRgn);
+            return;
+        }
 
-    if (nearRegion == nullptr)
-    {
-        ::DeleteObject(sightRegion);
-        return;
-    }
+        HRGN flashlightRgn = ::CreatePolygonRgn(flashlightPoints.data(),
+            static_cast<int>(flashlightPoints.size()), WINDING);
 
-    // 부채꼴과 주변 시야를 하나의 보이는 영역으로 합친다.
-    int unionResult = ::CombineRgn(sightRegion, sightRegion,
-        nearRegion, RGN_OR);
+        if (flashlightRgn == nullptr)
+        {
+            ::DeleteObject(sightRgn);
+        }
 
-    ::DeleteObject(nearRegion);
+        int unionResult = ::CombineRgn(sightRgn, sightRgn, flashlightRgn, RGN_OR);
+        
+        ::DeleteObject(flashlightRgn);
 
-    if (unionResult == ERROR)
-    {
-        ::DeleteObject(sightRegion);
-        return;
+        if (unionResult == ERROR)
+        {
+            ::DeleteObject(sightRgn);
+            return;
+        }
+
     }
 
     //전체를 덮은 검고 큰 사각형 영역.
@@ -236,12 +335,12 @@ void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
 
     if (darkRegion == nullptr)
     {
-        ::DeleteObject(sightRegion);
+        ::DeleteObject(sightRgn);
         return;
     }
 
     //검게 덮을 영역 = 전체화면(darkRegion) + 시야 영역(sightRegion),
-    int result = ::CombineRgn(darkRegion, darkRegion, sightRegion, RGN_DIFF); //두 영역을 darkRegion에 병합시켜 넣는다, RGN_DIFF는 연산 방식이고 첫 영역에서 두번째 영역을 빼는 방식이다.
+    int result = ::CombineRgn(darkRegion, darkRegion, sightRgn, RGN_DIFF); //두 영역을 darkRegion에 병합시켜 넣는다, RGN_DIFF는 연산 방식이고 첫 영역에서 두번째 영역을 빼는 방식이다.
 
     if (result != ERROR) //영역이 유효하지않거나 삭제되었을 때 병합 시도 시 이 에러가 난다.
     {
@@ -250,7 +349,7 @@ void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
     }
 
     ::DeleteObject(darkRegion);
-    ::DeleteObject(sightRegion);
+    ::DeleteObject(sightRgn);
     returnFlag = false;
 }
 
@@ -316,7 +415,7 @@ std::vector<POINT> GameScene::BuildJackNearSightPolygon() const
     if (m_jack == nullptr || m_map == nullptr)
         return points;
 
-    const float sightRadius = 75.f;
+    const float sightRadius = 125.f;
     const int rayCount = 360;
 
     const float fullAngle = std::numbers::pi_v<float> *2.f;

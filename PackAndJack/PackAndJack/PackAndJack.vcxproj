@@ -171,7 +171,9 @@
     <ClInclude Include="Rigidbody.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneManager.h" />
+    <ClInclude Include="SightBuilder.h" />
     <ClInclude Include="SoundManager.h" />
+    <ClInclude Include="SubWindowManager.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="TileMapData.h" />
@@ -183,6 +185,7 @@
     <ClInclude Include="TitleJack.h" />
     <ClInclude Include="TitlePack.h" />
     <ClInclude Include="Utils.h" />
+    <ClInclude Include="Valuable.h" />
     <ClInclude Include="Vec2.h" />
     <ClInclude Include="ViewSwitchNoise.h" />
     <ClInclude Include="Window.h" />
@@ -222,7 +225,9 @@
     <ClCompile Include="Rigidbody.cpp" />
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneManager.cpp" />
+    <ClCompile Include="SightBuilder.cpp" />
     <ClCompile Include="SoundManager.cpp" />
+    <ClCompile Include="SubWindowManager.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="TileMapData.cpp" />
     <ClCompile Include="TileRaycast.cpp" />
@@ -233,6 +238,7 @@
     <ClCompile Include="TitleJack.cpp" />
     <ClCompile Include="TitlePack.cpp" />
     <ClCompile Include="Utils.cpp" />
+    <ClCompile Include="Valuable.cpp" />
     <ClCompile Include="ViewSwitchNoise.cpp" />
     <ClCompile Include="Window.cpp" />
   </ItemGroup>

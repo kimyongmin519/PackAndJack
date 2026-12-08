@@ -3,6 +3,7 @@
 #include "Resource.h"
 #include "Core.h"
 #include "Defines.h"
+#include "SubWindowManager.h"
 #include <dwmapi.h>
 #pragma comment(lib, "dwmapi.lib")
 
@@ -19,17 +20,29 @@ Window::~Window()
 int Window::Run(HINSTANCE hInstance, int nCmdShow)
 {
     // window세팅
+
     m_hInst = hInstance;
     MyRegisterClass();
     Create();
     Show(nCmdShow);
-    if (!GET_SINGLE(Core)->Init(m_hWnd,m_hLeftWnd, m_hRightWnd,m_hCctvWnd))
+
+    if (!GET_SINGLE(Core)->Init(m_hWnd,m_hCctvWnd))
     {
         ::MessageBoxW(
             m_hWnd, L"초기화 실패", L"ERROR", MB_OK);
 
         return -1;
     }
+
+    if (!GET_SINGLE(SubWindowManager)->Init(m_hInst, m_hWnd, CLASS_NAME))
+    {
+        ::MessageBoxW(
+            m_hWnd, L"서브창 초기화 실패", L"ERROR", MB_OK);
+
+        GET_SINGLE(Core)->CleanUp();
+        return -1;
+    }
+
     // window(메시지 o), core(메시지 x)
     return MessageLoop();
 }
@@ -71,38 +84,10 @@ void Window::Create()
     int winH = windowRt.bottom - windowRt.top;
 
     int windowPosX = (::GetSystemMetrics(SM_CXSCREEN) - winW) / 2;
-    int windowPosY = (::GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
+    int windowPosY = (::GetSystemMetrics(SM_CYSCREEN) - winH) / 3;
     m_hWnd = ::CreateWindowW(CLASS_NAME, TITLE_NAME, style,
         windowPosX, windowPosY, winW, winH,
         nullptr, nullptr, m_hInst, nullptr);
-    /*  int subPosX = windowPosX - windowRt.left - MAIN_OFFSET;
-      int subPosY = windowPosY - windowRt.top;
-
-      HWND hSubWnd = ::CreateWindowEx(WS_EX_NOACTIVATE, CLASS_NAME, L"", WS_POPUP,
-          subPosX, subPosY, SUB_WIDTH, WINDOW_HEIGHT, m_hWnd, nullptr, m_hInst, nullptr);
-      ::ShowWindow(hSubWnd, SW_SHOWNOACTIVATE);
-      GET_SINGLE(Core)->SetSubHwnd(hSubWnd);*/ //사이드 창 연습했던거
-
-    //보조창 세팅
-    RECT mainWndRt = {};
-    ::GetWindowRect(m_hWnd, &mainWndRt);
-
-    int sideHeight = mainWndRt.bottom - mainWndRt.top;
-    DWM_WINDOW_CORNER_PREFERENCE corner = DWMWCP_ROUND;
-
-    //왼
-    m_hLeftWnd = ::CreateWindowExW(0, CLASS_NAME, L"Scene Panel", WS_POPUP,
-        mainWndRt.left - LEFT_SUBWINDOW_WIDTH - SIDE_SUBWINDOW_GAP, mainWndRt.top,
-        LEFT_SUBWINDOW_WIDTH, LEFT_SUBWINDOW_HEGHIT, m_hWnd, nullptr, m_hInst, nullptr);
-    HRESULT leftCorner = ::DwmSetWindowAttribute(m_hLeftWnd, //어느 창에 적용할 것 인가?
-        DWMWA_WINDOW_CORNER_PREFERENCE,&corner,sizeof(corner)); //어떤 속성?, 그 속성의 주소, 그 속성 설정값의 크기
-
-    //오
-    m_hRightWnd = ::CreateWindowExW(0, CLASS_NAME, L"Settings", WS_POPUP,
-        mainWndRt.right + SIDE_SUBWINDOW_GAP, mainWndRt.top,
-        RIGHT_SUBWINDOW_WIDTH, LEFT_SUBWINDOW_HEGHIT ,m_hWnd, nullptr, m_hInst, nullptr);
-    HRESULT rightCorner = ::DwmSetWindowAttribute(m_hRightWnd,
-        DWMWA_WINDOW_CORNER_PREFERENCE, &corner, sizeof(corner));
 
     //CCTV
     m_hCctvWnd = ::CreateWindowExW(
@@ -113,14 +98,14 @@ void Window::Create()
 
 void Window::UpdateSideWindowPositions()
 {
-    if (!m_hLeftWnd || !m_hRightWnd)
+    if (!m_hFovWnd || !m_hRightWnd)
         return;
 
     RECT mainRect = {};
     ::GetWindowRect(m_hWnd, &mainRect);
 
     ::SetWindowPos(
-        m_hLeftWnd, nullptr,
+        m_hFovWnd, nullptr,
         mainRect.left - LEFT_SUBWINDOW_WIDTH - SIDE_SUBWINDOW_GAP,
         mainRect.top,
         0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
@@ -135,8 +120,6 @@ void Window::UpdateSideWindowPositions()
 void Window::Show(int nCmdShow)
 {
     ::ShowWindow(m_hWnd, nCmdShow);
-    ::ShowWindow(m_hLeftWnd, SW_SHOWNOACTIVATE); //처음 창이 켜졌을 때 키 입력을 이 창으로 자동 포커스 하지않도록 해주는 매크로
-    ::ShowWindow(m_hRightWnd, SW_SHOWNOACTIVATE); //처음 창이 켜졌을 때 키 입력을 이 창으로 자동 포커스 하지않도록 해주는 매크로
 }
 
 

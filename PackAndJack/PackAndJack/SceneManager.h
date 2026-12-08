@@ -11,7 +11,7 @@ public:
 	void Init();
 	void Update(); // ÇöÀç¾À¾Æ update();
 	void Render(HDC hdc);
-	void RenderLeftWindow(HDC hdc, const RECT& area);
+	void RenderPovWindow(HDC hdc, const RECT& area);
 	void Release();
 	void RemoveDeadObjects();
 	void Flush();

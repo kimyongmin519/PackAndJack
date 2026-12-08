@@ -1,7 +1,7 @@
 #pragma once
 #include "Object.h"
-//class Object;
-// 지연 - 삭제, 추가, 씬 변경
+#include "Enums.h"
+
 template<typename T>
 concept ObjectType = std::is_convertible_v<T*, Object*>;
 struct PendingObject
@@ -20,7 +20,7 @@ public:
 	virtual void Init() = 0; // abstract
 	void Update();
 	void Render(HDC hdc);
-	void RenderLeftWindow(HDC hdc, const RECT& area);
+	void RenderSubWindow(SubWindowType type,HDC hdc,const RECT& area);
 	void Release();
 	void RemoveDeadObjects();
 	void FixedUpdate(float dt);
@@ -28,7 +28,7 @@ protected:
 	virtual void OnUpdate() {}
 	virtual void OnRenderBackground(HDC hdc) {}
 	virtual void OnRender(HDC hdc) {}
-	virtual void OnRenderLeftWindow(HDC hdc, const RECT& area) {}
+	virtual void OnRenderSubWindow(SubWindowType type,HDC hdc,const RECT& area){}
 	virtual void OnRelease() {}
 public:
 	template<ObjectType T>

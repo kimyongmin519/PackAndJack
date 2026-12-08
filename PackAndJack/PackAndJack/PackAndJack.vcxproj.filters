@@ -188,6 +188,15 @@
     <ClInclude Include="ViewSwitchNoise.h">
       <Filter>Engine\06.UI</Filter>
     </ClInclude>
+    <ClInclude Include="Valuable.h">
+      <Filter>Engine\02.Object</Filter>
+    </ClInclude>
+    <ClInclude Include="SubWindowManager.h">
+      <Filter>Engine\01.Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="SightBuilder.h">
+      <Filter>Engine\07.Module</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="PackAndJack.rc">
@@ -313,6 +322,15 @@
     </ClCompile>
     <ClCompile Include="ViewSwitchNoise.cpp">
       <Filter>Engine\06.UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Valuable.cpp">
+      <Filter>Engine\02.Object</Filter>
+    </ClCompile>
+    <ClCompile Include="SubWindowManager.cpp">
+      <Filter>Engine\01.Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="SightBuilder.cpp">
+      <Filter>Engine\07.Module</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

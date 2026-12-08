@@ -73,6 +73,12 @@ void Jack::Update()
         float mouseAngle = RadToDeg(lookDirection.Angle());
         SetAngle(mouseAngle - 90.f);
     }
+
+    //몇몇 키?
+    if (m_moveEnabled && GET_KEYDOWN(Key::RBUTTON))
+    {
+        ToggleItem();
+    }
 }
 
 void Jack::Render(HDC hdc)
@@ -87,4 +93,39 @@ void Jack::Render(HDC hdc)
     }
 
     Utils::DrawTextureRotated(hdc, m_jackTex,drawPosition, drawSize, GetAngle());
+    RenderEquipment(hdc);
+}
+
+void Jack::ToggleItem()
+{
+    if (IsFlashlightEquipped())
+        m_equippedItem = EquimentType::MoneyBag;
+    else
+        m_equippedItem = EquimentType::Flashlight;
+
+}
+
+void Jack::RenderEquipment(HDC hdc)
+{
+    Texture* equipmentTex = IsFlashlightEquipped()
+        ? m_flashlightTex
+        : m_moneyBagTex;
+
+    if (equipmentTex == nullptr || m_camera == nullptr)
+        return;
+
+    //잭이 기본 방향을 바라볼 때의 오른손의 위치.
+    const Vec2 handOffset = { 30.f,-10.f };
+    //오른손의 위치도 잭의 회전에 맞게 회전.
+    const Vec2 rotatedOffset = handOffset.Rotated(DegToRad(GetAngle()));
+
+    const Vec2 worldPosition = GetPos() + rotatedOffset;
+    const Vec2 screenPosition = m_camera->WorldToScreen(worldPosition);
+
+    //임시 크기
+    const Vec2 equipmentSize = { 40.f, 40.f };
+    const Vec2 screenSize = equipmentSize * m_camera->GetZoom();
+
+    Utils::DrawTextureRotated(hdc, equipmentTex, screenPosition,
+        screenSize, GetAngle());
 }

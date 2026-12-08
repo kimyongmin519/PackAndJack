@@ -4,6 +4,8 @@
 #include "ResourceManager.h"
 #include "CollisionManager.h"
 #include "SoundManager.h"
+#include "SubWindowManager.h"
+
 void Core::MainUpdate()
 {
 	Time::Update();
@@ -26,14 +28,12 @@ void Core::MainUpdate()
 	// 위에서 요청한 Sound요청 밑에서 받아주기
 	GET_SINGLE(SoundManager)->Update();
 }
-bool Core::Init(HWND hWnd, HWND leftWnd, HWND rightWnd, HWND cctvWnd)
+bool Core::Init(HWND hWnd, HWND cctvWnd)
 {
 	//코어에서 매니저들이랑 주축이 되는 애들을 Init시켜준다.
 	m_hWnd = hWnd;
 	m_hDC = ::GetDC(m_hWnd);
 	::SetStretchBltMode(m_hDC, COLORONCOLOR);
-	m_hLeftWnd = leftWnd;
-	m_hRightWnd = rightWnd;
 	m_hCctvWnd = cctvWnd;
 
 	Time::Init();
@@ -53,6 +53,7 @@ void Core::CleanUp()
 {
 	m_viewSwitchNoise.Release();
 	GET_SINGLE(SceneManager)->Release();
+	GET_SINGLE(SubWindowManager)->Release();
 	GET_SINGLE(ResourceManager)->Release();
 	ReleaseBackBuffer();
 	::ReleaseDC(m_hWnd, m_hDC);
@@ -185,8 +186,7 @@ void Core::MainRender()
 	GET_SINGLE(SceneManager)->NotifyFramePresented();
 
 	//창 렌더
-	DrawSubWindow(m_hLeftWnd);
-	DrawSubWindow(m_hRightWnd);
+	GET_SINGLE(SubWindowManager)->Render();
 
 	DrawCctvWindow();
 }
@@ -212,9 +212,6 @@ void Core::DrawSubWindow(HWND hWnd)
 
 	::BitBlt(hdc, 0, 0, width, height,
 		m_hBackgroundDC, 0, 0, SRCCOPY);
-
-	if (hWnd == m_hLeftWnd)
-		GET_SINGLE(SceneManager)->RenderLeftWindow(hdc, area);
 
 	::ReleaseDC(hWnd, hdc);
 }

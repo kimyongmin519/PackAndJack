@@ -49,6 +49,11 @@ void ResourceManager::RegisterFonts()
 		FW_BOLD, FALSE, FALSE, FALSE,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"맑은 고딕");
+
+	m_fonts[static_cast<size_t>(FontType::Description)] = ::CreateFontW(-12, 0, 0, 0,
+		FW_BOLD, FALSE, FALSE, FALSE,
+		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"맑은 고딕");
 }
 
 void ResourceManager::Release()
@@ -84,14 +89,18 @@ Texture* ResourceManager::GetTexture(const wstring& key) const
 void ResourceManager::RegisterTextures()
 {
 	//여기다가 불러올 리소스 넣기
+	//타이틀
 	LoadTexture(L"Logo", L"Texture\\Logo.bmp");
 	LoadTexture(L"LogoBlackWhite", L"Texture\\Title_Only\\Logo_BlackWhite.bmp");
 	LoadTexture(L"TitleJackRun", L"Texture\\Title_Only\\Jack_Run.bmp");
 	LoadTexture(L"TitlePackRun", L"Texture\\Title_Only\\Pack_Run.bmp");
 
-	//에이전트 리소스들
+	//인게임 리소스들
 	LoadTexture(L"Jack", L"Texture\\Jack_Player.bmp");
 	LoadTexture(L"Test_Map", L"Texture\\Test_Map.bmp");
+	LoadTexture(L"Flashlight", L"Texture\\Flashlight.bmp");
+	LoadTexture(L"Money_Bag", L"Texture\\Money_Bag.bmp");
+
 
 	//맵 리소스
 	LoadTexture(L"TutorialTileset",L"Texture\\Map\\Tutorial_Map\\Tutorial_Map_Tileset.bmp");
@@ -99,6 +108,8 @@ void ResourceManager::RegisterTextures()
 	//UI
 	LoadTexture(L"Jack_Icon", L"Texture\\UI\\Jack_Icon.bmp");
 	LoadTexture(L"Pack_Icon", L"Texture\\UI\\Pack_Icon.bmp");
+	LoadTexture(L"Flashlight_Icon", L"Texture\\UI\\Flashlight_Icon.bmp");
+	LoadTexture(L"MoneyBag_Icon", L"Texture\\UI\\MoneyBag_Icon.bmp");
 
 	
 

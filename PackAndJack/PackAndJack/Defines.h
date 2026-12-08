@@ -35,9 +35,9 @@ constexpr float FIXED_DT = 1.f / 60.f;
 
 //º¸Á¶Ã¢
 constexpr int LEFT_SUBWINDOW_WIDTH = TILE * 5;
-constexpr int LEFT_SUBWINDOW_HEGHIT = TILE * 5;
+constexpr int LEFT_SUBWINDOW_HEIGHT = TILE * 5;
 constexpr int RIGHT_SUBWINDOW_WIDTH = TILE * 5;
-constexpr int RIGHT_SUBWINDOW_HEGHIT = TILE * 5;
+constexpr int RIGHT_SUBWINDOW_HEIGHT = TILE * 5;
 constexpr int SIDE_SUBWINDOW_GAP = 10;
 
 constexpr int CCTV_WIDTH = 320;

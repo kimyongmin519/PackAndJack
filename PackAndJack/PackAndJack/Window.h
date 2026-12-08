@@ -29,7 +29,8 @@ private:
 	inline static int m_wheelDelta = 0;
 
 	//¼­ºê Ã¢
-	HWND m_hLeftWnd = nullptr;
+	HWND m_hFovWnd = nullptr;
+	HWND m_hItemWnd = nullptr;
 	HWND m_hRightWnd = nullptr;
 	HWND m_hCctvWnd = nullptr;
 };
