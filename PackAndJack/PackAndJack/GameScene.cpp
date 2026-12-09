@@ -10,6 +10,7 @@
 #include "TileRaycast.h"
 #include "Valuable.h"
 #include "SubWindowManager.h"
+#include "SightBuilder.h"
 #include <cmath>
 #include <numbers>
 
@@ -315,6 +316,7 @@ void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
         if (flashlightRgn == nullptr)
         {
             ::DeleteObject(sightRgn);
+            return;
         }
 
         int unionResult = ::CombineRgn(sightRgn, sightRgn, flashlightRgn, RGN_OR);
@@ -360,48 +362,43 @@ std::vector<POINT> GameScene::BuildJackSightPolygon() const
     if (m_jack == nullptr || m_map == nullptr)
         return points;
 
-    const float sightDistance = 600.f;
-    const float sightAngle = 75.f; //전체 시야각
-    const int rayCount = 181; //간격이 180이여도 간격을 만드는 점은 1개 더 필요하다. (울타리와 기둥)
+    constexpr float SIGHT_DISTANCE = 600.f;
+    constexpr float SIGHT_ANGLE = 75.f;
+    constexpr int STEP_COUNT = 60;
 
-    const float degToRad = std::numbers::pi_v<float> / 180.f;
     const Vec2 origin = m_jack->GetPos();
-
-    //잭의 회전해서 이미지가 회전 보정값을 되돌린다.
     const float lookAngle = m_jack->GetAngle() + 90.f;
-    const float startAngle = lookAngle - sightAngle * 0.5f;
 
-    points.reserve(rayCount + 1); //저장공간만 미리 확보해둘려고 reserve로
+    const std::vector<Vec2> worldPoints = SightBuilder::Build(
+        m_map->GetTileMapData(),
+        origin,
+        lookAngle,
+        SIGHT_ANGLE,
+        SIGHT_DISTANCE,
+        STEP_COUNT);
 
-    //다각형의 첫 점은 잭의 위치로
-    Vec2 screenOrigin = m_jackCamera.WorldToScreen(origin);
+    if (worldPoints.size() < 2)
+        return points;
+
+    points.reserve(worldPoints.size() + 1);
+
+    // 부채꼴의 중심점.
+    const Vec2 screenOrigin = m_jackCamera.WorldToScreen(origin);
 
     points.push_back({
-        static_cast<LONG>(std::lround(screenOrigin.x)),
-        static_cast<LONG>(std::lround(screenOrigin.y))
+        std::lround(screenOrigin.x),
+        std::lround(screenOrigin.y)
         });
 
-    for (int i = 0; i < rayCount; ++i)
+    // 월드 좌표의 외곽점들을 화면 좌표로 변환.
+    for (const Vec2& worldPoint : worldPoints)
     {
-        const float ratio = static_cast<float>(i) / (rayCount - 1); //광선의 순서를 비율로 변환.
-        const float angle = (startAngle + (sightAngle * ratio)) * degToRad;
-
-        const Vec2 direction = {
-            std::cos(angle),
-            std::sin(angle)
-        };
-
-        const TileRaycastHit hit = TileRaycast::RayCast(
-            m_map->GetTileMapData(),
-            origin,
-            direction,
-            sightDistance);
-
-        Vec2 screenPoint = m_jackCamera.WorldToScreen(hit.point);
+        const Vec2 screenPoint =
+            m_jackCamera.WorldToScreen(worldPoint);
 
         points.push_back({
-            static_cast<LONG>(std::lround(screenPoint.x)),
-            static_cast<LONG>(std::lround(screenPoint.y))
+            std::lround(screenPoint.x),
+            std::lround(screenPoint.y)
             });
     }
 
@@ -415,33 +412,27 @@ std::vector<POINT> GameScene::BuildJackNearSightPolygon() const
     if (m_jack == nullptr || m_map == nullptr)
         return points;
 
-    const float sightRadius = 125.f;
-    const int rayCount = 360;
+    constexpr float SIGHT_RADIUS = 125.f;
+    constexpr int STEP_COUNT = 90;
 
-    const float fullAngle = std::numbers::pi_v<float> *2.f;
+    const std::vector<Vec2> worldPoints = SightBuilder::Build(
+        m_map->GetTileMapData(),
+        m_jack->GetPos(),
+        180.f,
+        360.f,
+        SIGHT_RADIUS,
+        STEP_COUNT);
 
-    const Vec2 origin = m_jack->GetPos();
+    points.reserve(worldPoints.size());
 
-    points.reserve(rayCount);
-
-    for (int i = 0; i < rayCount; ++i)
+    for (const Vec2& worldPoint : worldPoints)
     {
-        const float angle =
-            fullAngle * static_cast<float>(i) / rayCount;
-
-        const Vec2 direction = {
-            std::cos(angle),
-            std::sin(angle)
-        };
-
-        const TileRaycastHit hit = TileRaycast::RayCast(
-            m_map->GetTileMapData(),origin,direction,sightRadius);
-
-        const Vec2 screenPoint = m_jackCamera.WorldToScreen(hit.point);
+        const Vec2 screenPoint =
+            m_jackCamera.WorldToScreen(worldPoint);
 
         points.push_back({
-            static_cast<LONG>(std::lround(screenPoint.x)),
-            static_cast<LONG>(std::lround(screenPoint.y))
+            std::lround(screenPoint.x),
+            std::lround(screenPoint.y)
             });
     }
 
