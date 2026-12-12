@@ -54,6 +54,9 @@
     <Filter Include="Engine\02.Object\TileSceneOnly">
       <UniqueIdentifier>{61aec63e-f7b6-436e-a07f-5d694cca8559}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\02.Object\Players">
+      <UniqueIdentifier>{5b093afb-2e23-45fc-8301-abd83ecef54c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -158,9 +161,6 @@
     <ClInclude Include="TitlePack.h">
       <Filter>Engine\02.Object\TileSceneOnly</Filter>
     </ClInclude>
-    <ClInclude Include="Jack.h">
-      <Filter>Engine\02.Object</Filter>
-    </ClInclude>
     <ClInclude Include="Camera.h">
       <Filter>Engine\07.Module</Filter>
     </ClInclude>
@@ -170,10 +170,7 @@
     <ClInclude Include="TileMapData.h">
       <Filter>Engine\04.Resource</Filter>
     </ClInclude>
-    <ClInclude Include="Pack.h">
-      <Filter>Engine\02.Object</Filter>
-    </ClInclude>
-    <ClInclude Include="TileRaycast.h">
+    <ClInclude Include="Raycast.h">
       <Filter>Engine\07.Module\PhisicsModule</Filter>
     </ClInclude>
     <ClInclude Include="IrisTransition.h">
@@ -196,6 +193,18 @@
     </ClInclude>
     <ClInclude Include="SightBuilder.h">
       <Filter>Engine\07.Module</Filter>
+    </ClInclude>
+    <ClInclude Include="Jack.h">
+      <Filter>Engine\02.Object\Players</Filter>
+    </ClInclude>
+    <ClInclude Include="Pack.h">
+      <Filter>Engine\02.Object\Players</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerController.h">
+      <Filter>Engine\02.Object\Players</Filter>
+    </ClInclude>
+    <ClInclude Include="RaycastHit.h">
+      <Filter>Engine\07.Module\PhisicsModule</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -296,9 +305,6 @@
     <ClCompile Include="TitlePack.cpp">
       <Filter>Engine\02.Object\TileSceneOnly</Filter>
     </ClCompile>
-    <ClCompile Include="Jack.cpp">
-      <Filter>Engine\02.Object</Filter>
-    </ClCompile>
     <ClCompile Include="Camera.cpp">
       <Filter>Engine\07.Module</Filter>
     </ClCompile>
@@ -308,10 +314,7 @@
     <ClCompile Include="TileMapData.cpp">
       <Filter>Engine\04.Resource</Filter>
     </ClCompile>
-    <ClCompile Include="Pack.cpp">
-      <Filter>Engine\02.Object</Filter>
-    </ClCompile>
-    <ClCompile Include="TileRaycast.cpp">
+    <ClCompile Include="Raycast.cpp">
       <Filter>Engine\07.Module\PhisicsModule</Filter>
     </ClCompile>
     <ClCompile Include="IrisTransition.cpp">
@@ -331,6 +334,15 @@
     </ClCompile>
     <ClCompile Include="SightBuilder.cpp">
       <Filter>Engine\07.Module</Filter>
+    </ClCompile>
+    <ClCompile Include="Jack.cpp">
+      <Filter>Engine\02.Object\Players</Filter>
+    </ClCompile>
+    <ClCompile Include="Pack.cpp">
+      <Filter>Engine\02.Object\Players</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerController.cpp">
+      <Filter>Engine\02.Object\Players</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

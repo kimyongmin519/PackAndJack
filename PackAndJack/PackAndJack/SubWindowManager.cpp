@@ -74,10 +74,6 @@ void SubWindowManager::RenderWindow(SubWindowType type)
 	if (!GetClientRect(wnd, &area))
 		return;
 
-	if (area.right <= area.left ||
-		area.bottom <= area.top)
-		return;
-
 	HDC hdc = ::GetDC(wnd);
 
 	if (hdc == nullptr)

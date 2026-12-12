@@ -7,7 +7,7 @@ SightBuilder::ViewCastInfo SightBuilder::CastView(const TileMapData& map, Vec2 o
 	const float radian = DegToRad(angle);
 	const Vec2 direction = { std::cos(radian),std::sin(radian) };
 
-	const TileRaycastHit hit = TileRaycast::RayCast(map, origin, direction, maxDistance);
+	const RaycastHit hit = Raycast::RayCast(map, origin, direction, maxDistance);
 
 	ViewCastInfo result;
 	result.hit = hit.hit;
@@ -61,7 +61,7 @@ std::vector<Vec2> SightBuilder::Build(const TileMapData& map, Vec2 origin, float
 		return points;
 
 	constexpr int EDGE_ITERATIONS = 4;
-	constexpr float EDGE_DISTANCE_THRESHOLD = 32.f;
+	constexpr float EDGE_DISTANCE_THRESHOLD = 5.f;
 
 	const float startAngle = lookAngle - viewAngle * 0.5f;
 	const float	stepAngle = viewAngle / stepCount;

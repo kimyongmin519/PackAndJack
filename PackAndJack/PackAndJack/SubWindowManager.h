@@ -13,7 +13,6 @@ public:
 	void SetScene(Scene* scene);
 	void SetVisible(SubWindowType type, bool visible);
 
-	void UpdatePosition();
 	void Render();
 
 private:

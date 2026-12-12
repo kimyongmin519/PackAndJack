@@ -24,7 +24,7 @@ protected:
 	void OnRender(HDC hdc) override;
 	void OnRelease() override;
 	void RenderSpotlightMask(HDC hdc) const;
-	void RenderSubSpotlightInit();
+	void RenderSubSpotlightOne();
 	void RenderSubSpotlightMoveTwo();
 	bool RenderSubSpotlight(HRGN visibleRegion) const;
 

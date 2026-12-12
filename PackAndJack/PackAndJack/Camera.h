@@ -1,7 +1,7 @@
 #pragma once
 #include "Defines.h"
-#include "Object.h"
-#include "Vec2.h"
+#include "Object.h" 
+#include "Vec2.h"   
 
 class Camera
 {
@@ -39,7 +39,7 @@ public:
         return m_viewSize;
     }
 
-    Vec2 GetViewLeftTop() const
+    Vec2 GetViewLeftTopWorld() const
     {
         return GetCenter() - m_viewSize / 2.f;
     }
@@ -51,12 +51,12 @@ public:
 
     Vec2 WorldToScreen(Vec2 worldPosition) const //두 함수 둘다 카메라에서의 위치와 월드에서의 위치를 구분 짓고 활용하기 위한 함수.
     {
-        return (worldPosition - GetViewLeftTop()) * GetZoom();
+        return (worldPosition - GetViewLeftTopWorld()) * GetZoom();
     }
 
     Vec2 ScreenToWorld(Vec2 screenPosition) const
     {
-        return screenPosition / GetZoom() + GetViewLeftTop();
+        return screenPosition / GetZoom() + GetViewLeftTopWorld();
     }
 
     void SetPosition(Vec2 position)

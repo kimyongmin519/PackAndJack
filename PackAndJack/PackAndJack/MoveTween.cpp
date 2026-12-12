@@ -9,13 +9,9 @@ void MoveTween::DoMove(Vec2 start,Vec2 end ,float duration,EaseFunction easing)
     m_elapsed = 0.f;
     m_duration = std::max(duration, 0.f);
 
-    m_easing = easing != nullptr
-        ? easing
-        : Ease::Linear;
+    m_easing = easing != nullptr ? easing : Ease::Linear;
 
-    m_value = m_duration > 0.f
-        ? m_start
-        : m_destination;
+    m_value = m_duration > 0.f ? m_start : m_destination;
 }
 
 Vec2 MoveTween::Update(float dt)

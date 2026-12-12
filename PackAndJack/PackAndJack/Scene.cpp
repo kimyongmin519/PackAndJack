@@ -53,14 +53,7 @@ void Scene::Render(HDC hdc)
 
 void Scene::RenderSubWindow(SubWindowType type, HDC hdc, const RECT& area)
 {
-	int savedState = ::SaveDC(hdc);
-
-	if (savedState == 0)
-		return;
-
 	OnRenderSubWindow(type, hdc, area);
-
-	::RestoreDC(hdc, savedState);
 }
 
 

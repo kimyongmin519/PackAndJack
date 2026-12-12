@@ -165,6 +165,8 @@
     <ClInclude Include="Pack.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Jack.h" />
+    <ClInclude Include="PlayerController.h" />
+    <ClInclude Include="RaycastHit.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="PackAndJack.h" />
@@ -177,7 +179,7 @@
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="TileMapData.h" />
-    <ClInclude Include="TileRaycast.h" />
+    <ClInclude Include="Raycast.h" />
     <ClInclude Include="Time.h" />
     <ClInclude Include="TitleScene.h" />
     <ClInclude Include="TitleIntroScene.h" />
@@ -221,6 +223,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Jack.cpp" />
+    <ClCompile Include="PlayerController.cpp" />
     <ClCompile Include="ResourceManager.cpp" />
     <ClCompile Include="Rigidbody.cpp" />
     <ClCompile Include="Scene.cpp" />
@@ -230,7 +233,7 @@
     <ClCompile Include="SubWindowManager.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="TileMapData.cpp" />
-    <ClCompile Include="TileRaycast.cpp" />
+    <ClCompile Include="Raycast.cpp" />
     <ClCompile Include="Time.cpp" />
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="TitleIntroScene.cpp" />

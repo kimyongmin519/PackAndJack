@@ -1,4 +1,6 @@
 #pragma once
+#include "RaycastHit.h"
+
 class Collider;
 // 충돌 검사 담당. 콜라이더 명단과 레이어 표를 든다
 struct Contact
@@ -19,6 +21,8 @@ public:
 	bool IsLayerCollision(Layer a, Layer b) const; // 체크되었는지 확인
 	void Register(Collider* collider); // 콜라이더 등록
 	void Unregister(Collider* collider); // 콜라이더 해제
+	
+	bool Raycast(Vec2 origin, Vec2 dir, float maxDistacne, RaycastHit& hit, UINT layerMask, const Collider* ignore = nullptr) const;
 private:
 	static ULONGLONG MakeKey(const Collider* a, const Collider* b);
 	bool IsOverlap(const Collider* a, const Collider* b) const;

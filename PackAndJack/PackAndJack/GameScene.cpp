@@ -13,6 +13,7 @@
 #include "SightBuilder.h"
 #include <cmath>
 #include <numbers>
+#include "PlayerController.h"
 
 void GameScene::Init()
 {
@@ -52,41 +53,23 @@ void GameScene::Init()
     GET_SINGLE(CollisionManager)->SetLayerCollision(
         Layer::Player, Layer::Obstacle, true);
 
-    // 잭
-    m_jack = AddObject<Jack>(Layer::Player);
+    m_player = AddObject<PlayerController>(Layer::Default);
+    m_player->SetViewChangedCallback(
+        [this]()
+        {
+            this->SyncPlayerView();
+        }  //this를 캡쳐해야 이 객체 멤버 함수인지 알 수 있다.
+    );
+    m_player->Init(*this);
 
-    m_jack->SetPos({MAP_WIDTH / 9 ,MAP_HEIGHT / 32.f});
-    m_jackCamera.SetTarget(m_jack);
-    m_jackCamera.SetViewSize({ 1280.f, 720.f });
-
-    // 팩
-    m_pack = AddObject<Pack>(Layer::Default);
-    m_packCamera.SetPosition({
-        MAP_WIDTH / 2.f,
-        MAP_HEIGHT / 2.f
-    });
-
-    float zoomX = WINDOW_WIDTH / MAP_WIDTH;
-    float zoomY = WINDOW_HEIGHT / MAP_HEIGHT;
-    float fitZoom = std::min(zoomX, zoomY);
-
-    m_packCamera.SetTarget(nullptr);
-    m_packCamera.SetViewSize({
-        WINDOW_WIDTH / fitZoom,
-        WINDOW_HEIGHT / fitZoom
-    });
-
-    //창
-    GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::Pov, true);
-    GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::Item, true);
-
-
+    m_jack = m_player->GetJack();
+    
     SpawnVaulable();
 
-    m_pack->SetCamera(&m_packCamera);
-
-    // 처음에는 잭으로.
-    ChangeView(ViewMode::Jack);
+    GET_SINGLE(SubWindowManager)->SetVisible(
+        SubWindowType::Pov, true);
+    GET_SINGLE(SubWindowManager)->SetVisible(
+        SubWindowType::Item, true);
 }
 
 void GameScene::SpawnVaulable()
@@ -96,67 +79,24 @@ void GameScene::SpawnVaulable()
     valuable->SetPos(m_jack->GetPos() + Vec2{ 0, 300.f });
     valuable->SetSize({ 40.f, 40.f });
     valuable->SetJack(m_jack);
+    valuable->SetCamera(m_activeCam);
 
     m_valuables.push_back(valuable);
 }
 
-void GameScene::OnUpdate()
-{
-    if (m_jack == nullptr || m_pack == nullptr)
-        return;
-
-    if (GET_KEYDOWN(Key::TAB))
-    {
-        if (m_viewMode == ViewMode::Jack)
-            ChangeView(ViewMode::Pack);
-        else
-            ChangeView(ViewMode::Jack);
-        GET_SINGLE(Core)->PlayViewSwitchNoise();
-    }
-}
-
 void GameScene::OnRelease()
 {
+    if (m_player != nullptr)
+        m_player->SetViewChangedCallback(nullptr);
+
     GET_SINGLE(Core)->SetPackMode(false);
 
-    m_jackCamera.SetTarget(nullptr);
-    m_packCamera.SetTarget(nullptr);
-
-    m_activeCamera = nullptr;
+    m_activeCam = nullptr;
+    m_player = nullptr;
     m_map = nullptr;
     m_jack = nullptr;
-    m_pack = nullptr;
 
     m_valuables.clear();
-}
-
-void GameScene::ChangeView(ViewMode mode)
-{
-    if (m_map == nullptr ||  m_jack == nullptr || m_pack == nullptr)
-        return;
-
-    m_viewMode = mode;
-
-    bool isPack = (mode == ViewMode::Pack);
-
-    if (isPack)
-        m_activeCamera = &m_packCamera;
-    else
-        m_activeCamera = &m_jackCamera;
-
-    // 현재 시점으로 맵과 잭을 그림
-    m_map->SetCamera(m_activeCamera);
-    m_jack->SetCamera(m_activeCamera);
-    for (Valuable* valuable : m_valuables)
-    {
-        valuable->SetCamera(m_activeCamera);
-    }
-
-    // 입력 전환
-    m_jack->SetMoveEnabled(!isPack);
-    m_pack->SetControlEnabled(isPack);
-
-    GET_SINGLE(Core)->SetPackMode(isPack); // 실제 메인 창 출력 전환
 }
 
 void GameScene::OnRenderSubWindow(SubWindowType type, HDC hdc, const RECT& area)
@@ -283,7 +223,7 @@ void GameScene::OnRender(HDC hdc)
 void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
 {
     returnFlag = true;
-    if (m_viewMode != ViewMode::Jack ||
+    if (m_viewMode != ViewMode::Jack || m_player == nullptr ||
         m_jack == nullptr || m_map == nullptr)
         return;
 
@@ -359,12 +299,12 @@ std::vector<POINT> GameScene::BuildJackSightPolygon() const
 {
     std::vector<POINT> points;
 
-    if (m_jack == nullptr || m_map == nullptr)
+    if (m_player == nullptr || m_jack == nullptr || m_map == nullptr)
         return points;
 
     constexpr float SIGHT_DISTANCE = 600.f;
     constexpr float SIGHT_ANGLE = 75.f;
-    constexpr int STEP_COUNT = 60;
+    constexpr int STEP_COUNT = 50;
 
     const Vec2 origin = m_jack->GetPos();
     const float lookAngle = m_jack->GetAngle() + 90.f;
@@ -383,7 +323,7 @@ std::vector<POINT> GameScene::BuildJackSightPolygon() const
     points.reserve(worldPoints.size() + 1);
 
     // 부채꼴의 중심점.
-    const Vec2 screenOrigin = m_jackCamera.WorldToScreen(origin);
+    const Vec2 screenOrigin = m_player->GetJackCam().WorldToScreen(origin);
 
     points.push_back({
         std::lround(screenOrigin.x),
@@ -393,8 +333,7 @@ std::vector<POINT> GameScene::BuildJackSightPolygon() const
     // 월드 좌표의 외곽점들을 화면 좌표로 변환.
     for (const Vec2& worldPoint : worldPoints)
     {
-        const Vec2 screenPoint =
-            m_jackCamera.WorldToScreen(worldPoint);
+        const Vec2 screenPoint = m_player->GetJackCam().WorldToScreen(worldPoint);
 
         points.push_back({
             std::lround(screenPoint.x),
@@ -409,7 +348,7 @@ std::vector<POINT> GameScene::BuildJackNearSightPolygon() const
 {
     std::vector<POINT> points;
 
-    if (m_jack == nullptr || m_map == nullptr)
+    if (m_player == nullptr || m_jack == nullptr || m_map == nullptr)
         return points;
 
     constexpr float SIGHT_RADIUS = 125.f;
@@ -427,8 +366,7 @@ std::vector<POINT> GameScene::BuildJackNearSightPolygon() const
 
     for (const Vec2& worldPoint : worldPoints)
     {
-        const Vec2 screenPoint =
-            m_jackCamera.WorldToScreen(worldPoint);
+        const Vec2 screenPoint = m_player->GetJackCam().WorldToScreen(worldPoint);
 
         points.push_back({
             std::lround(screenPoint.x),
@@ -437,4 +375,24 @@ std::vector<POINT> GameScene::BuildJackNearSightPolygon() const
     }
 
     return points;
+}
+
+void GameScene::SyncPlayerView()
+{
+    if (m_player == nullptr)
+        return;
+
+    m_viewMode = m_player->GetMode();
+    m_activeCam = m_player->GetActiveCam();
+
+    if (m_activeCam == nullptr)
+        return;
+
+    if (m_map != nullptr)
+        m_map->SetCamera(m_activeCam);
+
+    for (Valuable* valuable : m_valuables)
+    {
+        valuable->SetCamera(m_activeCam);
+    }
 }

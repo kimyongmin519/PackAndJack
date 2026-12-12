@@ -41,23 +41,6 @@ void Jack::Update()
         Translate(direction.Normalized() * m_moveSpeed * fDT);
     }
 
-    Vec2 position = GetPos();
-    Vec2 harfSize = GetSize() / 2.f;
-
-    if (m_collider != nullptr)
-    {
-        float radius = m_collider->GetRadius();
-        Vec2 position = GetPos();
-
-        position.x = std::clamp(
-            position.x, radius, MAP_WIDTH - radius);
-
-        position.y = std::clamp(
-            position.y, radius, MAP_HEIGHT - radius);
-
-        SetPos(position);
-    }
-
     //마우스를 바라보게 회전 시키기.
     Vec2 mouseWorldPosition = Input::GetMousePos();
 

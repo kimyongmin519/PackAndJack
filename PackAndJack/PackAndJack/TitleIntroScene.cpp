@@ -26,7 +26,7 @@ void TitleIntroScene::Init()
 	m_jack->SetMoveSpeed(RUN_SPEED);
 	m_pack->SetMoveSpeed(RUN_SPEED);
 
-	RenderSubSpotlightInit();
+	RenderSubSpotlightOne();
 }
 
 void TitleIntroScene::OnUpdate()
@@ -146,7 +146,7 @@ void TitleIntroScene::RenderSpotlightMask(HDC hdc) const
 	::DeleteObject(bigCircleRgn);
 }
 
-void TitleIntroScene::RenderSubSpotlightInit()
+void TitleIntroScene::RenderSubSpotlightOne()
 {
 	const Vec2 mainCenter = {WINDOW_WIDTH * 0.5f,WINDOW_HEIGHT / 2.5f};
 
@@ -217,14 +217,10 @@ bool TitleIntroScene::RenderSubSpotlight(HRGN visibleRegion) const
 	for (const Vec2& center : centers)
 	{
 		HRGN circleRegion = ::CreateEllipticRgn(
-			static_cast<int>(
-				std::floor(center.x - SMALL_SPOTLIGHT_RADIUS)),
-			static_cast<int>(
-				std::floor(center.y - SMALL_SPOTLIGHT_RADIUS)),
-			static_cast<int>(
-				std::ceil(center.x + SMALL_SPOTLIGHT_RADIUS)),
-			static_cast<int>(
-				std::ceil(center.y + SMALL_SPOTLIGHT_RADIUS)));
+			static_cast<int>(std::floor(center.x - SMALL_SPOTLIGHT_RADIUS)),
+			static_cast<int>(std::floor(center.y - SMALL_SPOTLIGHT_RADIUS)),
+			static_cast<int>(std::ceil(center.x + SMALL_SPOTLIGHT_RADIUS)),
+			static_cast<int>(std::ceil(center.y + SMALL_SPOTLIGHT_RADIUS)));
 
 		if (circleRegion == nullptr)
 			return false;

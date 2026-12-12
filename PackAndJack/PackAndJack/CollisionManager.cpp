@@ -207,8 +207,6 @@ void CollisionManager::Clear()
 		mask = 0;
 }
 
-
-
 void CollisionManager::SetLayerCollision(Layer a, Layer b, bool on)
 {
 	UINT row = (UINT)a, col = (UINT)b;

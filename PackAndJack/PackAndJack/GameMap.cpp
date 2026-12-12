@@ -36,14 +36,14 @@ void GameMap::Render(HDC hdc)
         return;
 
     //카메라가 보는 월드 영역을 가져온다.
-    Vec2 viewLeftTop = m_camera->GetViewLeftTop();
+    Vec2 viewLeftTop = m_camera->GetViewLeftTopWorld();
     Vec2 viewSize = m_camera->GetViewSize();
 
-    //왼쪽 부분은 0을 넘지 않게.
+    //소수점 범위도 빠짐없이 포함하기 위해 내림
     int srcLeft = std::max(0, (int)std::floor(viewLeftTop.x));
     int srcTop = std::max(0, (int)std::floor(viewLeftTop.y));
 
-    //오른쪽 부분은 캐시된 영역을 넘지않게.
+    //여긴 올림
     int srcRight = std::min(m_cacheWidth,(int)std::ceil(viewLeftTop.x + viewSize.x));
     int srcBottom = std::min(m_cacheHeight,(int)std::ceil(viewLeftTop.y + viewSize.y));
 
@@ -53,7 +53,7 @@ void GameMap::Render(HDC hdc)
     Vec2 screenLeftTop  =m_camera->WorldToScreen(Vec2{ srcLeft, srcTop });
     Vec2 screenRightBottom = m_camera->WorldToScreen(Vec2{ srcRight, srcBottom });
 
-    //계산된 결과를 전부 반올림한다. (정수화)
+    //계산된 결과를 전부 반올림.
     int left = (int)std::lround(screenLeftTop.x);
     int top = (int)std::lround(screenLeftTop.y);
     int right = (int)std::lround(screenRightBottom.x);
@@ -208,12 +208,11 @@ bool GameMap::BuildRenderCache()
                 if (tileId >= tilesetColumns * tilesetRows)
                     continue;
 
-                //타일셋 텍스쳐에서 어딜 가져올지 구한다
-                int srcX = (tileId % tilesetColumns) * tileWidth;
+               
+                int srcX = (tileId % tilesetColumns) * tileWidth; //타일셋 텍스쳐에서 어딜 가져올지 구한다.
                 int srcY =  (tileId / tilesetColumns) * tileHeight;
 
-                //반대로 이건 대상 텍스쳐에 어디에 놓을지
-                int dstX = column * tileWidth;
+                int dstX = column * tileWidth; //반대로 이건 대상 텍스쳐에 어디에 놓을지
                 int dstY = row * tileHeight;
 
                 ::TransparentBlt(m_hRenderCacheDC,
