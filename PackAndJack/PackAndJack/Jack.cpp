@@ -10,11 +10,13 @@
 Jack::Jack()
 {
     m_jackTex = GET_SINGLE(ResourceManager)->GetTexture(L"Jack");
+    m_flashlightTex = GET_SINGLE(ResourceManager)->GetTexture(L"Flashlight");
+    m_moneyBagTex = GET_SINGLE(ResourceManager)->GetTexture(L"Money_Bag");
 
-    float jackScale = 0.75;
+    float jackScale = 0.5f;
     SetSize({ m_jackTex->GetWidth() * jackScale, m_jackTex->GetHeight() * jackScale });
 
-    m_collider = AddComponent<CircleCollider>(50.f);
+    m_collider = AddComponent<CircleCollider>(67.f * jackScale);
     m_collider->SetTrigger(false);
     Rigidbody* rigidbody = AddComponent<Rigidbody>();
 
@@ -98,7 +100,7 @@ void Jack::RenderEquipment(HDC hdc)
         return;
 
     //잭이 기본 방향을 바라볼 때의 오른손의 위치.
-    const Vec2 handOffset = { 30.f,-10.f };
+    const Vec2 handOffset = { 37.f,30.f };
     //오른손의 위치도 잭의 회전에 맞게 회전.
     const Vec2 rotatedOffset = handOffset.Rotated(DegToRad(GetAngle()));
 
@@ -106,7 +108,7 @@ void Jack::RenderEquipment(HDC hdc)
     const Vec2 screenPosition = m_camera->WorldToScreen(worldPosition);
 
     //임시 크기
-    const Vec2 equipmentSize = { 40.f, 40.f };
+    const Vec2 equipmentSize = { 45.f, 45.f };
     const Vec2 screenSize = equipmentSize * m_camera->GetZoom();
 
     Utils::DrawTextureRotated(hdc, equipmentTex, screenPosition,

@@ -55,7 +55,7 @@ void TitleIntroScene::OnUpdate()
 	{
 		m_transitionRequested = true;
 
-		GET_SINGLE(SceneManager)->TransitionTo(L"MainGame");
+		GET_SINGLE(SceneManager)->TransitionTo(L"StageScene");
 	}
 }
 

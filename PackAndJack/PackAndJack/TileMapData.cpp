@@ -1,9 +1,10 @@
 #include "pch.h"
-#pragma push_macro("new")
-#undef new
-#include <tileson.hpp>
-#pragma pop_macro("new")
+#pragma push_macro("new") //기존 정의 저장
+#undef new //매크로 해제
+#include <tileson.hpp> //이 친구는 영향 받지 않게
+#pragma pop_macro("new") //복원
 #include "TileMapData.h"
+#include <cstdint>
 #include <utility>
 
 
@@ -41,6 +42,11 @@ bool TileMapData::Load(const fs::path& filePath)
 	//실패했을 때 기준 데이터를 유지하기 위한 임시 저장소.
 	constexpr int tileLayerLength = static_cast<int>(TileLayer::END);
 
+
+	constexpr std::uint32_t horizontalFlag = 0x80000000u;
+	constexpr std::uint32_t verticalFlag = 0x40000000u;
+	constexpr std::uint32_t tileIdMask = 0x0FFFFFFFu;
+
 	std::vector<TileCell> loadedLayers[tileLayerLength];
 
 	size_t cellCount = static_cast<size_t>(mapSize.x) * mapSize.y; //한 레이어의 칸수를 구한다.
@@ -49,21 +55,15 @@ bool TileMapData::Load(const fs::path& filePath)
 		layer.resize(cellCount); //감지된 사이즈만큼 해당 레이어의 칸수를 리사이즈 시켜준다.
 
 	const char* layerNames[] = {
-		"Background",
 		"Floor",
 		"Obstacle"
 	}; //tiled에 저장된 레이어이름을 이 게임 이넘 레이어값으로 변환하기 위함.
-
 	for (int index = 0; index < tileLayerLength; ++index)
 	{
 		tson::Layer* layer = map->getLayer(layerNames[index]); //이 layer객체는 tileson map객체 안에 실제 레이어를 가리키는 포인터
 
-		// 현재 맵에는 background가 없으므로 빈 상태로 해두기.
 		if (layer == nullptr)
 		{
-			if (index == static_cast<int>(TileLayer::Background))
-				continue;
-
 			return false;
 		}
 
@@ -82,9 +82,10 @@ bool TileMapData::Load(const fs::path& filePath)
 
 		for (size_t i = 0; i < gids.size(); ++i) //모든 칸을
 		{
-			auto gid = gids[i];
+			const std::uint32_t rawGid = gids[i];
+			const std::uint32_t gid = rawGid & tileIdMask;
 
-			//tiled에서 0은 빈칸이라고 하네용.
+			//tiled에서 0은 빈칸이라고.
 			if (gid == 0)
 				continue;
 
@@ -96,12 +97,13 @@ bool TileMapData::Load(const fs::path& filePath)
 				return false;
 
 			int localId = static_cast<int>(localIdAuto);
-			loadedLayers[index][i].tileId = localId;// index는 레이어, i는 배치 칸. 이 칸이 사용할 타일 그림 번호를 저장.
 
 			//충돌 정보 연결하기.
 			TileCell& cell = loadedLayers[index][i];
 
 			cell.tileId = localId;
+			cell.flipHorizontal = (rawGid & horizontalFlag) != 0;
+			cell.flipVertical = (rawGid & verticalFlag) != 0;
 
 			tson::Tile* tile = tileSet.getTile(localId + 1);
 

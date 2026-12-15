@@ -1,6 +1,7 @@
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Animation.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Animation.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Animator.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Animator.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\BoxCollider.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\BoxCollider.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Button.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Button.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Camera.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Camera.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\CircleCollider.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\CircleCollider.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Collider.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Collider.obj
@@ -10,6 +11,7 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Core.cpp;D:\C++Project\PackAnd
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GameMap.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GameMap.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GameScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GameScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GDISelector.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GDISelector.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GridPathFinder.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GridPathFinder.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Input.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Input.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\IrisTransition.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\IrisTransition.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\main.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\main.obj
@@ -25,10 +27,11 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Scene.cpp;D:\C++Project\PackAn
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SceneManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\SceneManager.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SightBuilder.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\SightBuilder.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SoundManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\SoundManager.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\StageScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\StageScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SubWindowManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\SubWindowManager.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Texture.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Texture.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TileMapData.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\TileMapData.obj
-D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TileRaycast.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\TileRaycast.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Raycast.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Raycast.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Time.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Time.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\TitleScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\TitleIntroScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\TitleIntroScene.obj

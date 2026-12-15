@@ -59,5 +59,13 @@ enum class SubWindowType
 	Pov,
 	Item,
 	Settings,
+	Collection,
 	END
+};
+
+enum class ValuableType
+{
+	Money,
+	Ramen,
+	Snack
 };

@@ -9,7 +9,7 @@
 
 GameMap::GameMap()
 {
-    m_texture =GET_SINGLE(ResourceManager)->GetTexture(L"TutorialTileset");
+    m_texture =GET_SINGLE(ResourceManager)->GetTexture(L"Store_Tileset");
 }
 
 GameMap::~GameMap()
@@ -20,14 +20,17 @@ GameMap::~GameMap()
 bool GameMap::Load(const fs::path& filePath)
 {
     ReleaseRenderCache();
-
     if (m_texture == nullptr)
+    {
         return false;
+    }
 
     if (!m_tileMapdata.Load(filePath))
+    {
         return false;
+    }
 
-    return BuildRenderCache();
+    return BuildRenderMapCache();
 }
 
 void GameMap::Render(HDC hdc)
@@ -130,7 +133,54 @@ void GameMap::ReleaseRenderCache()
     m_cacheHeight = 0;
 }
 
-bool GameMap::BuildRenderCache()
+bool GameMap::DrawFlipedTile(const TileCell& cell, int srcX, int srcY, int dstX, int dstY)
+{
+    int tileWidth = m_tileMapdata.GetTileWidth();
+    int tileHeight = m_tileMapdata.GetTileHeight();
+
+    HDC tileFlipDC = ::CreateCompatibleDC(m_hRenderCacheDC);
+
+    if (tileFlipDC == nullptr)
+        return false;
+
+    HBITMAP tileFlipBitmap = ::CreateCompatibleBitmap(
+        m_hRenderCacheDC, tileWidth, tileHeight);
+
+    if (tileFlipBitmap == nullptr)
+    {
+        ::DeleteDC(tileFlipDC);
+        return false;
+    }
+
+    HBITMAP oldBitmap =
+        static_cast<HBITMAP>(::SelectObject(tileFlipDC, tileFlipBitmap));
+
+    int drawX = cell.flipHorizontal ? tileWidth - 1 : 0;
+    int drawY = cell.flipVertical ? tileHeight - 1 : 0;
+    int drawWidth = cell.flipHorizontal ? -tileWidth : tileWidth;
+    int drawHeight = cell.flipVertical ? -tileHeight : tileHeight;
+
+    bool copied = ::StretchBlt(tileFlipDC, drawX, drawY, drawWidth, drawHeight,
+        m_texture->GetTextureDC(), srcX, srcY, tileWidth, tileHeight, SRCCOPY);
+
+    bool drawn = false;
+
+    if (copied)
+    {
+        drawn = ::TransparentBlt(m_hRenderCacheDC
+            ,dstX, dstY, tileWidth, tileHeight,
+            tileFlipDC,0, 0, tileWidth, tileHeight
+            ,RGB(255, 0, 255));
+    }
+
+    ::SelectObject(tileFlipDC, oldBitmap);
+    ::DeleteObject(tileFlipBitmap);
+    ::DeleteDC(tileFlipDC);
+
+    return drawn != false;
+}
+
+bool GameMap::BuildRenderMapCache()
 {
     ReleaseRenderCache(); //먼저 정리 후 다시 만들기
 
@@ -215,11 +265,26 @@ bool GameMap::BuildRenderCache()
                 int dstX = column * tileWidth; //반대로 이건 대상 텍스쳐에 어디에 놓을지
                 int dstY = row * tileHeight;
 
-                ::TransparentBlt(m_hRenderCacheDC,
-                    dstX, dstY, tileWidth, tileHeight,
-                    m_texture->GetTextureDC(), //원본 타일셋
-                    srcX, srcY, tileWidth, tileHeight,
-                    RGB(255, 0, 255));
+                bool drawn = false;
+
+                if (cell->flipHorizontal || cell->flipHorizontal)
+                {
+                    drawn = DrawFlipedTile(*cell, srcX, srcY, dstX, dstY);
+                }
+                else
+                {
+                    drawn = ::TransparentBlt(m_hRenderCacheDC,
+                        dstX, dstY, tileWidth, tileHeight,
+                        m_texture->GetTextureDC(),
+                        srcX, srcY, tileWidth, tileHeight,
+                        RGB(255, 0, 255));
+                }
+                if (!drawn)
+                {
+                    ReleaseRenderCache();
+                    cout << "DRawFlipedTile쪽에서 문제가 있따";
+                    return false;
+                }
             }
         }
     }

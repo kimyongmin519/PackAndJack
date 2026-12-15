@@ -41,7 +41,7 @@ private:
     const Camera* m_camera = nullptr;
 
     Texture* m_jackTex = nullptr;
-    float m_moveSpeed = 225.f;
+    float m_moveSpeed = 150.f;
     CircleCollider* m_collider;
     bool m_moveEnabled = true;
 

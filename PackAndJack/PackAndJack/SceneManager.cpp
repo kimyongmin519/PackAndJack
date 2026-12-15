@@ -5,11 +5,13 @@
 #include "TitleIntroScene.h"
 #include "GameScene.h"
 #include "SubWindowManager.h"
+#include "StageScene.h"
 
 void SceneManager::Init()
 {
 	RegisterScene<TitleScene>(L"Title");
 	RegisterScene<TitleIntroScene>(L"TitleIntro");
+	RegisterScene<StageScene>(L"StageScene");
 	RegisterScene<GameScene>(L"MainGame");
 
 	LoadScene(L"Title");

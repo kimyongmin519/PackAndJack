@@ -5,23 +5,28 @@
 #include "Pack.h"
 #include "Core.h"
 
-void PlayerController::Init(Scene& scene)
+const float JACK_CAM_WIDTH = 960.f;
+const float JACK_CAM_HEIGHT = 540.f;
+
+void PlayerController::Init(Scene& scene, Vec2 mapSize)
 {
 	//잭 부분
 	m_jack = scene.AddObject<Jack>(Layer::Player);
-	m_jack->SetPos({ MAP_WIDTH / 9.f, MAP_HEIGHT / 32.f });
+	m_jack->SetPos({ mapSize.x / 2.f, mapSize.y / 10.f});
 
+	m_jackCam.SetMapSize(mapSize);
 	m_jackCam.SetTarget(m_jack);
-	m_jackCam.SetViewSize({ 1280.f, 720.f });
+	m_jackCam.SetViewSize({ JACK_CAM_WIDTH, JACK_CAM_HEIGHT });
 
 	//팩 부분
 	m_pack = scene.AddObject<Pack>(Layer::Default);
 
+	m_packCam.SetMapSize(mapSize);
 	m_packCam.SetTarget(nullptr);
-	m_packCam.SetPosition({ MAP_WIDTH / 2, MAP_HEIGHT / 2 }); //맵 중심으로
+	m_packCam.SetPos(mapSize / 2.f); //맵 중심으로
 
-	const float zoomX = WINDOW_WIDTH / MAP_WIDTH;
-	const float zoomY = WINDOW_HEIGHT / MAP_HEIGHT;
+	const float zoomX = WINDOW_WIDTH / mapSize.x;
+	const float zoomY = WINDOW_HEIGHT / mapSize.y;
 	const float fitZoom = std::min(zoomX, zoomY);
 
 	m_packCam.SetViewSize({ WINDOW_WIDTH / fitZoom, WINDOW_HEIGHT / fitZoom }); //맵 전체가 화면에 들어오도록 팩 시점 크기를 조정.

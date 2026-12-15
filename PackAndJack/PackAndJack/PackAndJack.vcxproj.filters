@@ -11,9 +11,6 @@
     <Filter Include="Engine\00.Core">
       <UniqueIdentifier>{cc35412f-f97d-4f9e-abc4-65f399cf5ba7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\01.Manager">
-      <UniqueIdentifier>{d7c059a9-e875-4baa-af78-62d88677ff24}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\02.Object">
       <UniqueIdentifier>{493a8051-4c1a-44c1-aa6d-eb9a37960d60}</UniqueIdentifier>
     </Filter>
@@ -56,6 +53,15 @@
     </Filter>
     <Filter Include="Engine\02.Object\Players">
       <UniqueIdentifier>{5b093afb-2e23-45fc-8301-abd83ecef54c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\05.Component\CompoUI">
+      <UniqueIdentifier>{ce7f30a3-25c0-4f3d-9564-1068d22ee3a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\01.Manager">
+      <UniqueIdentifier>{d7c059a9-e875-4baa-af78-62d88677ff24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\07.Module\PathAI">
+      <UniqueIdentifier>{b935cfc3-f004-4423-a46c-be7601777456}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -206,6 +212,15 @@
     <ClInclude Include="RaycastHit.h">
       <Filter>Engine\07.Module\PhisicsModule</Filter>
     </ClInclude>
+    <ClInclude Include="StageScene.h">
+      <Filter>Engine\03.Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Button.h">
+      <Filter>Engine\05.Component\CompoUI</Filter>
+    </ClInclude>
+    <ClInclude Include="GridPathFinder.h">
+      <Filter>Engine\07.Module\PathAI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="PackAndJack.rc">
@@ -343,6 +358,15 @@
     </ClCompile>
     <ClCompile Include="PlayerController.cpp">
       <Filter>Engine\02.Object\Players</Filter>
+    </ClCompile>
+    <ClCompile Include="StageScene.cpp">
+      <Filter>Engine\03.Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Button.cpp">
+      <Filter>Engine\05.Component\CompoUI</Filter>
+    </ClCompile>
+    <ClCompile Include="GridPathFinder.cpp">
+      <Filter>Engine\07.Module\PathAI</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

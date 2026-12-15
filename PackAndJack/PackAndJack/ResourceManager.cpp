@@ -97,19 +97,26 @@ void ResourceManager::RegisterTextures()
 
 	//인게임 리소스들
 	LoadTexture(L"Jack", L"Texture\\Jack_Player.bmp");
-	LoadTexture(L"Test_Map", L"Texture\\Test_Map.bmp");
 	LoadTexture(L"Flashlight", L"Texture\\Flashlight.bmp");
 	LoadTexture(L"Money_Bag", L"Texture\\Money_Bag.bmp");
 
 
 	//맵 리소스
-	LoadTexture(L"TutorialTileset",L"Texture\\Map\\Tutorial_Map\\Tutorial_Map_Tileset.bmp");
+	LoadTexture(L"Money_Item", L"Texture\\Money_item.bmp");
+	LoadTexture(L"Money_Item_Outline", L"Texture\\Money_item_Outline.bmp");
+	LoadTexture(L"Ramen_Item", L"Texture\\Ramen_Item.bmp");
+	LoadTexture(L"Ramen_Item_Outline", L"Texture\\Ramen_Item_Outline.bmp");
+	LoadTexture(L"Snack_Item", L"Texture\\Snack_Item.bmp");
+	LoadTexture(L"Snack_Item_Outline", L"Texture\\Snack_Item_Outline.bmp");
+
+	LoadTexture(L"Store_Tileset",L"Texture\\Map\\Store_Map\\Store_Map_Tileset.bmp");
 	
 	//UI
 	LoadTexture(L"Jack_Icon", L"Texture\\UI\\Jack_Icon.bmp");
 	LoadTexture(L"Pack_Icon", L"Texture\\UI\\Pack_Icon.bmp");
 	LoadTexture(L"Flashlight_Icon", L"Texture\\UI\\Flashlight_Icon.bmp");
 	LoadTexture(L"MoneyBag_Icon", L"Texture\\UI\\MoneyBag_Icon.bmp");
+	LoadTexture(L"Rob_Start_Btn", L"Texture\\UI\\Rob_Start_Btn.bmp");
 
 	
 

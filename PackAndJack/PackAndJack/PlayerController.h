@@ -10,7 +10,7 @@ class Pack;
 class PlayerController :  public Object
 {
 public:
-	void Init(Scene& scene);
+	void Init(Scene& scene, Vec2 mapSize);
 	void Update() override;
 
 	void ChangeView(ViewMode mode);

@@ -27,16 +27,25 @@ bool SubWindowManager::Init(HINSTANCE instance, HWND mainWnd, const wchar_t* cla
 	const int leftX = mainRt.left - LEFT_SUBWINDOW_WIDTH - SIDE_SUBWINDOW_GAP;
 
 	m_windows[static_cast<int>(SubWindowType::Pov)] =
-		CreateSubWindow(L"Pov",leftX,mainRt.top,
-			LEFT_SUBWINDOW_WIDTH,LEFT_SUBWINDOW_HEIGHT);
+		CreateSubWindow(L"Pov",
+			leftX,mainRt.
+			top,LEFT_SUBWINDOW_WIDTH,LEFT_SUBWINDOW_HEIGHT);
 
 	m_windows[static_cast<int>(SubWindowType::Item)] =
-		CreateSubWindow(L"Item",leftX,mainRt.top + LEFT_SUBWINDOW_HEIGHT + SIDE_SUBWINDOW_GAP,
+		CreateSubWindow(L"Item",
+			leftX,mainRt.
+			top + LEFT_SUBWINDOW_HEIGHT + SIDE_SUBWINDOW_GAP,
 			LEFT_SUBWINDOW_WIDTH,LEFT_SUBWINDOW_HEIGHT);
 
 	m_windows[static_cast<int>(SubWindowType::Settings)] =
-		CreateSubWindow(L"Settings",mainRt.right + SIDE_SUBWINDOW_GAP,mainRt.top,
-			RIGHT_SUBWINDOW_WIDTH,RIGHT_SUBWINDOW_HEIGHT);
+		CreateSubWindow(L"Settings",
+			mainRt.right + SIDE_SUBWINDOW_GAP,
+			mainRt.top,RIGHT_SUBWINDOW_WIDTH,RIGHT_SUBWINDOW_HEIGHT);
+
+	m_windows[static_cast<int>(SubWindowType::Collection)] =
+		CreateSubWindow(L"Collection",
+			mainRt.right + SIDE_SUBWINDOW_GAP,mainRt.top + RIGHT_SUBWINDOW_HEIGHT + SIDE_SUBWINDOW_GAP,
+			RIGHT_SUBWINDOW_WIDTH, RIGHT_SUBWINDOW_HEIGHT);
 
 	for (HWND window : m_windows)
 	{
@@ -125,6 +134,7 @@ void SubWindowManager::SetScene(Scene* scene)
 	// ¾ÀÀÌ ¹Ù²î¸é ¿ÞÂÊ µÎ Ã¢Àº ¿ì¼± ¼û±è.
 	SetVisible(SubWindowType::Pov, false);
 	SetVisible(SubWindowType::Item, false);
+	SetVisible(SubWindowType::Collection, false);
 
 	// ¼³Á¤Ã¢Àº È°¼º ¾ÀÀÌ ÀÖÀ¸¸é Ç¥½Ã.
 	SetVisible(SubWindowType::Settings, scene != nullptr);

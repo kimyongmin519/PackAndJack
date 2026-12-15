@@ -5,6 +5,7 @@
 #include "CircleCollider.h"
 #include "Object.h"
 #include "Rigidbody.h"
+#include "Raycast.h"
 
 // AABB: 가로도 겹치고 세로도 겹치면
 static bool AABB(Vec2 centerA, Vec2 halfA, Vec2 centerB, Vec2 halfB)
@@ -263,6 +264,64 @@ void CollisionManager::Unregister(Collider* collider)
 		if (!other->GetOwner()->IsDead())
 			other->GetOwner()->OnCollisionExit(collider);
 	}
+}
+bool CollisionManager::Raycast(Vec2 origin, Vec2 dir, float maxDistance, RaycastHit& hit, UINT layerMask, const Collider* ignore) const
+{
+	hit = {};
+
+	if (maxDistance <= 0 || dir.LengthSquared() <= 0.0001f)
+		return false;
+
+	bool found = false;
+	float closestDistance = maxDistance;
+
+	for (Collider* collider : m_colliders)
+	{
+		//ignore로 지정한 콜라이더면 겟아웃
+		if (collider == ignore)
+			continue;
+
+		Object* owner = collider->GetOwner();
+
+		//비활성이거나 삭제 예정이면 제외
+		if (!owner->IsActive() || owner->IsDead())
+			continue;
+
+		//레이어 SwordMan(검사 엌ㅋㅋㅋ)
+		const UINT layerIndex = static_cast<UINT>(owner->GetLayer());
+		if ((layerMask & (1u << layerIndex)) == 0) //1u는 부호없는 1
+			continue;
+
+		RaycastHit realHit;
+		bool isHit = false;
+
+		switch (collider->GetType())
+		{
+			case ColliderType::Box:
+				isHit = Raycast::RayCastBox(
+					origin, dir, maxDistance,
+					static_cast<BoxCollider*>(collider), realHit);
+				break;
+			case ColliderType::Circle:
+				isHit = ::Raycast::RayCastCircle(
+					origin, dir, maxDistance,
+					static_cast<CircleCollider*>(collider), realHit);
+				break;
+		}
+
+		if (!isHit)
+			continue;
+
+		//첫 충돌이거나 가장 가까운걸 저장
+		if (!found || realHit.distance < closestDistance)
+		{
+			found = true;
+			closestDistance = realHit.distance;
+			hit = realHit;
+		}
+	}
+
+	return found;
 }
 bool CollisionManager::IsOverlap(const Collider* a, const Collider* b) const
 {

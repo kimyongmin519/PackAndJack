@@ -145,6 +145,7 @@
     <ClInclude Include="Animation.h" />
     <ClInclude Include="Animator.h" />
     <ClInclude Include="BoxCollider.h" />
+    <ClInclude Include="Button.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="CircleCollider.h" />
     <ClInclude Include="Collider.h" />
@@ -158,6 +159,7 @@
     <ClInclude Include="GameMap.h" />
     <ClInclude Include="GameScene.h" />
     <ClInclude Include="GDISelector.h" />
+    <ClInclude Include="GridPathFinder.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="IrisTransition.h" />
     <ClInclude Include="MoveTween.h" />
@@ -175,6 +177,7 @@
     <ClInclude Include="SceneManager.h" />
     <ClInclude Include="SightBuilder.h" />
     <ClInclude Include="SoundManager.h" />
+    <ClInclude Include="StageScene.h" />
     <ClInclude Include="SubWindowManager.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Texture.h" />
@@ -203,6 +206,7 @@
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="Animator.cpp" />
     <ClCompile Include="BoxCollider.cpp" />
+    <ClCompile Include="Button.cpp" />
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="CircleCollider.cpp" />
     <ClCompile Include="Collider.cpp" />
@@ -212,6 +216,7 @@
     <ClCompile Include="GameMap.cpp" />
     <ClCompile Include="GameScene.cpp" />
     <ClCompile Include="GDISelector.cpp" />
+    <ClCompile Include="GridPathFinder.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="IrisTransition.cpp" />
     <ClCompile Include="main.cpp" />
@@ -230,6 +235,7 @@
     <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="SightBuilder.cpp" />
     <ClCompile Include="SoundManager.cpp" />
+    <ClCompile Include="StageScene.cpp" />
     <ClCompile Include="SubWindowManager.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="TileMapData.cpp" />

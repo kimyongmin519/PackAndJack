@@ -23,15 +23,16 @@ public:
     int CreateColliders(Scene& scene);
     bool BlockSight(Vec2 worldPosition);
 
-    Vec2 CastSightRay(Vec2 origin, Vec2 direction,float maxDistance);
     const TileMapData& GetTileMapData() const
     {
         return m_tileMapdata;
     }
 private:
     //¸Ê Ä³½Ã ºÎºÐ
-    bool BuildRenderCache();
+    bool BuildRenderMapCache();
     void ReleaseRenderCache();
+    
+    bool DrawFlipedTile(const TileCell& cell, int srcX, int srcY, int dstX, int dstY);
 
     HDC m_hRenderCacheDC = nullptr;
     HBITMAP m_hRenderCacheBitmap = nullptr;

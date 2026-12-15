@@ -5,7 +5,6 @@
 
 enum class TileLayer
 {
-    Background,
     Floor,
     Obstacle,
     END
@@ -15,6 +14,9 @@ struct TileCell
 {
     int tileId = -1;        // -1이면 빈칸
     bool hasCollision = false;
+
+    bool flipHorizontal = false; // 좌우 반전
+    bool flipVertical = false;   // 상하 반전
 };
 
 class TileMapData

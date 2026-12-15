@@ -6,33 +6,14 @@
 class Camera
 {
 public:
+    Vec2 GetCenter() const;
+
+public:
     void SetTarget(const Object* target)
     {
         m_target = target;
     }
 
-    Vec2 GetCenter() const
-    {
-        Vec2 center = m_target
-            ? m_target->GetPos()
-            : m_position;
-
-        Vec2 halfView = m_viewSize / 2.f;
-
-        if (m_viewSize.x >= MAP_WIDTH)
-            center.x = MAP_WIDTH / 2.f;
-        else
-        {
-            center.x = std::clamp(center.x,halfView.x,MAP_WIDTH - halfView.x);
-        }
-
-        if (m_viewSize.y >= MAP_HEIGHT)
-            center.y = MAP_HEIGHT / 2.f;
-        else
-            center.y = std::clamp(center.y, halfView.y, MAP_HEIGHT - halfView.y);
-
-        return center;
-    }
 
     Vec2 GetViewSize() const
     {
@@ -59,7 +40,7 @@ public:
         return screenPosition / GetZoom() + GetViewLeftTopWorld();
     }
 
-    void SetPosition(Vec2 position)
+    void SetPos(Vec2 position)
     {
         m_position = position;
     }
@@ -69,9 +50,16 @@ public:
         m_viewSize = viewSize;
     }
 
+    void SetMapSize(Vec2 mapSize)
+    {
+        m_mapSize = mapSize;
+    }
+
 private:
     const Object* m_target = nullptr; //const를 통해 객체에 접근하는 것은 가능하지만 수정을 하지 못하게 참조만 하도록.
 
     Vec2 m_position = {}; //따라갈 타겟이 없을 때 카메라가 있을 포지션.
     Vec2 m_viewSize = { 1280.f, 720.f }; //카메라가 한번에 볼 수 있는 크기.
+
+    Vec2 m_mapSize = { MAP_WIDTH, MAP_HEIGHT }; //외부에서 주입해줄거
 };

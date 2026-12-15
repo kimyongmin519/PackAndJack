@@ -1,25 +1,41 @@
 #include "pch.h"
 #include "SightBuilder.h"
-#include "TileRaycast.h"
+#include "CollisionManager.h"
 
-SightBuilder::ViewCastInfo SightBuilder::CastView(const TileMapData& map, Vec2 origin, float angle, float maxDistance)
+SightBuilder::ViewCastInfo SightBuilder::CastView(Vec2 origin, float angle, float maxDistance)
 {
 	const float radian = DegToRad(angle);
-	const Vec2 direction = { std::cos(radian),std::sin(radian) };
+	const Vec2 dir = { std::cos(radian),std::sin(radian) };
 
-	const RaycastHit hit = Raycast::RayCast(map, origin, direction, maxDistance);
+	const UINT targetLayerMask =
+		(1u << static_cast<UINT>(Layer::Obstacle)) |
+		(1u << static_cast<UINT>(Layer::Enemy));
+
+	RaycastHit hit;
+
+	const bool isHit = GET_SINGLE(CollisionManager)
+		->Raycast(origin, dir, maxDistance, hit, targetLayerMask);
 
 	ViewCastInfo result;
-	result.hit = hit.hit;
-	result.point = hit.point;
-	result.distance = hit.distance;
+	result.hit = isHit;
 	result.angle = angle;
-	
+
+	if (isHit)
+	{
+		result.point = hit.point;
+		result.distance = hit.distance;
+	}
+	else
+	{
+		result.point = origin + (dir * maxDistance);
+		result.distance = maxDistance;
+	}
+
 	return result;
 }
 
 //두 광선 사이에서, 벽 때문에 시야가 달라지는 경계를 이분 탐색으로 더 정확히 찾는다.
-SightBuilder::EdgeInfo SightBuilder::FindEdge(const TileMapData& map, Vec2 origin, const ViewCastInfo& first,
+SightBuilder::EdgeInfo SightBuilder::FindEdge(Vec2 origin, const ViewCastInfo& first,
 	const ViewCastInfo& second, float maxDistance, int iterations, float distanceThreshold)
 {
 	float firstAngle = first.angle;
@@ -33,7 +49,7 @@ SightBuilder::EdgeInfo SightBuilder::FindEdge(const TileMapData& map, Vec2 origi
 	{
 		const float middleAngle = (firstAngle + secondAngle) * 0.5f;
 		
-		const ViewCastInfo middle = CastView(map, origin, middleAngle, maxDistance); //중간 각도로 레이를 쏜다.
+		const ViewCastInfo middle = CastView(origin, middleAngle, maxDistance); //중간 각도로 레이를 쏜다.
 		const bool distanceExceeded = std::abs(first.distance - middle.distance) > distanceThreshold; //첫 레이 거리와 중간 거리가 비슷한지 검사.
 
 		if (middle.hit == first.hit && !distanceExceeded) //첫번째 레이와 충돌도 했으면서 거리도 비슷하면
@@ -52,7 +68,7 @@ SightBuilder::EdgeInfo SightBuilder::FindEdge(const TileMapData& map, Vec2 origi
 }
 
 //전체 시야를 스텝 카운트만큼 훑어주고 경계가 애매한 부분은 FindEdge를 호출해준다.
-std::vector<Vec2> SightBuilder::Build(const TileMapData& map, Vec2 origin, float lookAngle,
+std::vector<Vec2> SightBuilder::Build(Vec2 origin, float lookAngle,
 	float viewAngle, float maxDistance, int stepCount)
 {
 	std::vector<Vec2> points;
@@ -61,7 +77,7 @@ std::vector<Vec2> SightBuilder::Build(const TileMapData& map, Vec2 origin, float
 		return points;
 
 	constexpr int EDGE_ITERATIONS = 4;
-	constexpr float EDGE_DISTANCE_THRESHOLD = 5.f;
+	constexpr float EDGE_DISTANCE_THRESHOLD = 30;
 
 	const float startAngle = lookAngle - viewAngle * 0.5f;
 	const float	stepAngle = viewAngle / stepCount;
@@ -74,7 +90,7 @@ std::vector<Vec2> SightBuilder::Build(const TileMapData& map, Vec2 origin, float
 	{
 		const float angle = startAngle + stepAngle * i;
 
-		const ViewCastInfo current = CastView(map, origin, angle, maxDistance); //angle로 광선 발사.
+		const ViewCastInfo current = CastView(origin, angle, maxDistance); //angle로 광선 발사.
 
 		if (i > 0)
 		{
@@ -87,7 +103,6 @@ std::vector<Vec2> SightBuilder::Build(const TileMapData& map, Vec2 origin, float
 			if (needsEdge) //탐색이 필요하다면
 			{
 				const EdgeInfo edge = FindEdge(
-					map,
 					origin,
 					previous,
 					current,

@@ -2,6 +2,33 @@
 #include "Valuable.h"
 #include "Jack.h"
 #include "Camera.h"
+#include "ResourceManager.h"
+#include "Core.h"
+#include <functional>
+
+void Valuable::Init(ValuableType type)
+{
+    ResourceManager* resourceManager = GET_SINGLE(ResourceManager);
+
+    switch (type)
+    {
+    case ValuableType::Money:
+        m_texture = resourceManager->GetTexture(L"Money_Item");
+        m_outlineTexture = resourceManager->GetTexture(L"Money_Item_Outline");
+        m_value = 50;
+        break;
+    case ValuableType::Ramen:
+        m_texture = resourceManager->GetTexture(L"Ramen_Item");
+        m_outlineTexture = resourceManager->GetTexture(L"Ramen_Item_Outline");
+        m_value = 20;
+        break;
+    case ValuableType::Snack:
+        m_texture = resourceManager->GetTexture(L"Snack_Item");
+        m_outlineTexture = resourceManager->GetTexture(L"Snack_Item_Outline");
+        m_value = 10;
+        break;
+    }
+}
 
 void Valuable::Update()
 {
@@ -20,6 +47,9 @@ void Valuable::Update()
 	{
 		m_collectElapsed = COLLECT_DURATION;
 		m_collected = true;
+
+		if (m_onCollected != nullptr)
+			m_onCollected(this);
 	}
 }
 
@@ -28,22 +58,19 @@ void Valuable::Render(HDC hdc)
 	if (m_collected || m_camera == nullptr)
 		return;
 
+	bool isPackMode = GET_SINGLE(Core)->GetisPackMode();
+
 	const Vec2 screenPosition = m_camera->WorldToScreen(GetPos());
 	const Vec2 screenSize = GetSize() * m_camera->GetZoom();
-	const Vec2 halfSize = screenSize / 2.f;
-
-	RECT area = {
-		static_cast<LONG>(std::lround(screenPosition.x - halfSize.x)),
-		static_cast<LONG>(std::lround(screenPosition.y - halfSize.y)),
-		static_cast<LONG>(std::lround(screenPosition.x + halfSize.x)),
-		static_cast<LONG>(std::lround(screenPosition.y + halfSize.y))
-	};
-
-	HBRUSH brush = ::CreateSolidBrush(RGB(255, 210, 0));
-	::FillRect(hdc, &area, brush);
-	::DeleteObject(brush);
+	const Texture* texture = IsMouseOver() || isPackMode ? m_outlineTexture : m_texture;
+	Utils::DrawTexture(hdc, texture, screenPosition, screenSize);
 
 	RenderProgressBar(hdc);
+}
+
+void Valuable::SetCollectedCallback(const std::function<void(Valuable*)>& callback)
+{
+	m_onCollected = callback;
 }
 
 void Valuable::RenderProgressBar(HDC hdc)
@@ -114,6 +141,18 @@ bool Valuable::CanInteract() const
 	{
 		return false;
 	}
+
+	return IsMouseOver();
+}
+
+bool Valuable::IsMouseOver() const
+{
+	if (m_collected || m_camera == nullptr)
+		return false;
+
+	const Vec2 halfSize = GetSize() / 2.f;
+	const Vec2 leftTop = GetPos() - halfSize;
+	const Vec2 rightBottom = GetPos() + halfSize;
 
 	// 마우스도 월드 좌표로 변환해서 비교.
 	const Vec2 mouseWorldPosition = m_camera->ScreenToWorld(Input::GetMousePos());

@@ -16,19 +16,24 @@ public:
     void SpawnVaulable();
 
 protected:
+    void OnRender(HDC hdc) override;
     void OnRelease() override;
     void OnRenderSubWindow(SubWindowType type,HDC hdc,const RECT& area) override;
 
-    void OnRender(HDC hdc) override;
 
     void JackSightRender(HDC hdc, bool& retFlag);
-
+    HRGN BuildJackSightRegion(float surfaceDepth) const;
 private:
+    void CreateValuableAtTile(int column, int row, ValuableType type, int bonusX = 0, int bonusY = 0);
+
     void RenderPovContent(HDC hdc, const RECT& area);
     void RenderItemContent(HDC hdc, const RECT& area);
+    void RenderCollectionContect(HDC hdc, const RECT& area);
 
-    std::vector<POINT> BuildJackSightPolygon() const; //전방 부채꼴 시야.
-    std::vector<POINT> BuildJackNearSightPolygon() const; //전방위 원형 시야.
+    void OnValuableCollected(Valuable* valuable);
+
+    std::vector<POINT> BuildJackSightPolygon(float surfaceDepth = 0.f) const; //전방 부채꼴 시야.
+    std::vector<POINT> BuildJackNearSightPolygon(float surfaceDepth = 0.f) const; //전방위 원형 시야.
 
     ViewMode m_viewMode = ViewMode::Jack;
 
@@ -48,6 +53,10 @@ private:
     GameMap* m_map = nullptr;
 
     std::vector<Valuable*> m_valuables;
+
+    int m_collectedMoney = 0;
+    int m_totalMoney = 0;
+    bool m_isCleared = false;
 
     void SyncPlayerView();
 };
