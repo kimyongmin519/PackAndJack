@@ -6,12 +6,34 @@
 #include "CircleCollider.h"
 #include "Rigidbody.h"
 #include "Core.h"
+#include "Animator.h"
 
 Jack::Jack()
 {
     m_jackTex = GET_SINGLE(ResourceManager)->GetTexture(L"Jack");
     m_flashlightTex = GET_SINGLE(ResourceManager)->GetTexture(L"Flashlight");
     m_moneyBagTex = GET_SINGLE(ResourceManager)->GetTexture(L"Money_Bag");
+
+    //애니메이션
+    const Vec2 jackFrameSize = {
+        static_cast<float>(m_jackTex->GetWidth()),
+        static_cast<float>(m_jackTex->GetHeight())
+    };
+    m_animator = AddComponent<Animator>();
+
+    m_animator->AddAnimation(L"Idle", L"Jack",
+        { 0.f, 0.f }, jackFrameSize, { 0, 0.f },
+        1, 0.1f, true);
+    Animation* collectAnim = m_animator->AddAnimation( L"Collect", L"Jack_Collect",
+        { 0.f, 0.f }, jackFrameSize,{ jackFrameSize.x, 0.f },
+        8, 0.1f, false);
+    collectAnim->SetPlaybackSpeed(2.f);
+    collectAnim->SetEndEvent(
+        [this]()
+        {
+            m_animator->Play(L"Idle");
+        });
+    m_animator->Play(L"Idle");
 
     float jackScale = 0.5f;
     SetSize({ m_jackTex->GetWidth() * jackScale, m_jackTex->GetHeight() * jackScale });
@@ -26,6 +48,18 @@ Jack::Jack()
     rigidbody->SetBounce(0.f);
     rigidbody->SetAirDrag(0.f);
     rigidbody->SetFriction(0.f);
+}
+
+void Jack::UpdateDetection(int observerCount, float deltaTime)
+{
+    constexpr float fillTimePerGuard = 1.5f;
+    constexpr float drainTime = 2.f;
+
+    const float rate = observerCount > 0
+        ? static_cast<float>(observerCount) / fillTimePerGuard
+        : -1.f / drainTime;
+
+    m_detection = std::clamp(m_detection + rate * deltaTime, 0.f, 1.f);
 }
 
 void Jack::Update()
@@ -68,16 +102,6 @@ void Jack::Update()
 
 void Jack::Render(HDC hdc)
 {
-    Vec2 drawPosition = GetPos();
-    Vec2 drawSize = GetSize();
-
-    if (m_camera != nullptr)
-    {
-        drawPosition = m_camera->WorldToScreen(GetPos());
-        drawSize *= m_camera->GetZoom();
-    }
-
-    Utils::DrawTextureRotated(hdc, m_jackTex,drawPosition, drawSize, GetAngle());
     RenderEquipment(hdc);
 }
 
@@ -90,6 +114,17 @@ void Jack::ToggleItem()
 
 }
 
+void Jack::SetCamera(const Camera* camera)
+{
+    m_camera = camera;
+    m_animator->SetCamera(camera);
+}
+
+void Jack::PlayCollectAnimation()
+{
+    m_animator->Play(L"Collect");
+}
+
 void Jack::RenderEquipment(HDC hdc)
 {
     Texture* equipmentTex = IsFlashlightEquipped()
@@ -100,7 +135,7 @@ void Jack::RenderEquipment(HDC hdc)
         return;
 
     //잭이 기본 방향을 바라볼 때의 오른손의 위치.
-    const Vec2 handOffset = { 37.f,30.f };
+    const Vec2 handOffset = { -37.5f,30.f };
     //오른손의 위치도 잭의 회전에 맞게 회전.
     const Vec2 rotatedOffset = handOffset.Rotated(DegToRad(GetAngle()));
 

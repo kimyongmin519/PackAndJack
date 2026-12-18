@@ -60,6 +60,10 @@ enum class SubWindowType
 	Item,
 	Settings,
 	Collection,
+	LeftArrow,
+	RightArrow,
+	SettingsPanel,
+	Gage,
 	END
 };
 

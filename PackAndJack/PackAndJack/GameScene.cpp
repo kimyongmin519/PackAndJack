@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "GameScene.h"
 #include "GameMap.h"
+#include "Guard.h"
 #include "TileMapData.h"
 #include "ResourceManager.h"
 #include "CollisionManager.h"
@@ -10,9 +11,9 @@
 #include "Valuable.h"
 #include "SubWindowManager.h"
 #include "SightBuilder.h"
+#include "PlayerController.h"
 #include <cmath>
 #include <numbers>
-#include "PlayerController.h"
 
 void GameScene::Init()
 {
@@ -50,6 +51,8 @@ void GameScene::Init()
 
     GET_SINGLE(CollisionManager)->SetLayerCollision(
         Layer::Player, Layer::Obstacle, true);
+    GET_SINGLE(CollisionManager)->SetLayerCollision(
+        Layer::Player, Layer::Enemy, true);
 
     m_player = AddObject<PlayerController>(Layer::Default);
     m_player->SetViewChangedCallback(
@@ -60,11 +63,20 @@ void GameScene::Init()
     );
 
     const TileMapData& mapData = m_map->GetTileMapData();
+    if (!m_pathFinder.Build(mapData))
+    {
+        MessageBox(nullptr, L"패스 격자 생성 실패", L"ERROR", MB_OK);
+        return;
+    }
     Vec2 mapSize = { static_cast<float>(mapData.GetWorldWidth()),
                     static_cast<float>(mapData.GetWorldHeight()) };
     m_player->Init(*this, mapSize);
 
     m_jack = m_player->GetJack();
+    m_jackCollider = m_jack->GetComponent<CircleCollider>();
+
+    Guard& guard = SpawnGuard(10, 7);
+    SetGuardPatrol(guard, { { 1, 1 }, { 18, 1},{ 18, 13 }, { 1, 13 } });
     
     SpawnVaulable();
     m_collectedMoney = 0;
@@ -80,11 +92,14 @@ void GameScene::Init()
         SubWindowType::Item, true);
     GET_SINGLE(SubWindowManager)->SetVisible(
         SubWindowType::Collection, true);
+    GET_SINGLE(SubWindowManager)->SetVisible(
+        SubWindowType::Settings, true);
 }
 
 void GameScene::SpawnVaulable()
 {
-    CreateValuableAtTile(9, 7, ValuableType::Ramen, 32, 24);
+    CreateValuableAtTile(9, 7, ValuableType::Ramen,32,32);
+    CreateValuableAtTile(2, 4, ValuableType::Ramen, 32, 24);
     CreateValuableAtTile(12, 3, ValuableType::Money);
 }
 
@@ -101,6 +116,7 @@ void GameScene::OnRelease()
     m_jack = nullptr;
 
     m_valuables.clear();
+    m_debugPath.clear(); //테스트 용2
 
     for (Valuable* item : m_valuables)
         item->SetCollectedCallback(nullptr);
@@ -269,6 +285,7 @@ void GameScene::OnValuableCollected(Valuable* valuable)
         return;
 
     m_collectedMoney += valuable->GetValue();
+    m_jack->PlayCollectAnimation();
 
     std::cout << m_collectedMoney << " / " << m_totalMoney << std::endl;
 
@@ -279,10 +296,44 @@ void GameScene::OnValuableCollected(Valuable* valuable)
     }
 }
 
+void GameScene::OnUpdate()
+{
+    int observerCount = 0;
+    Guard* debugGuard = nullptr;
+
+    for (const auto& object : GetObjects(Layer::Enemy))
+    {
+        auto* guard = dynamic_cast<Guard*>(object.get());
+        if (guard == nullptr || !guard->IsActive() || guard->IsDead())
+            continue;
+
+        if (debugGuard == nullptr)
+            debugGuard = guard;
+
+        if (m_jack != nullptr && guard->CanSeePlayer(*m_jack))
+            ++observerCount;
+    }
+
+    if (m_jack != nullptr)
+        m_jack->UpdateDetection(observerCount, fDT);
+
+    if (!Input::GetKeyDown(Key::F8) ||
+        debugGuard == nullptr || m_activeCam == nullptr)
+        return;
+
+    const Vec2 goalWorld =
+        m_activeCam->ScreenToWorld(Input::GetMousePos());
+
+    m_pathFinder.FindPath(debugGuard->GetPos(), goalWorld, m_debugPath);
+    debugGuard->SetPath(m_debugPath);
+}
+
 void GameScene::OnRender(HDC hdc)
 {
     bool returnFlag;
     JackSightRender(hdc, returnFlag);
+    //RenderPathGrid(hdc); //테스트 용
+    RenderDebugPath(hdc); //테스트 용 2
     if (returnFlag) return;
 }
 
@@ -293,9 +344,9 @@ void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
         m_jack == nullptr || m_map == nullptr)
         return;
 
-    HRGN brightRgn = BuildJackSightRegion(0.f);
-    HRGN middleRgn = BuildJackSightRegion(25.f);
-    HRGN outerRgn = BuildJackSightRegion(50.f);
+    HRGN brightRgn = BuildJackSightRegionFinal(0.f);
+    HRGN middleRgn = BuildJackSightRegionFinal(25.f);
+    HRGN outerRgn = BuildJackSightRegionFinal(50.f);
 
     HRGN darkRgn = ::CreateRectRgn(
         0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -372,7 +423,7 @@ void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
     returnFlag = !rendered;
 }
 
-HRGN GameScene::BuildJackSightRegion(float surfaceDepth) const
+HRGN GameScene::BuildJackSightRegionFinal(float surfaceDepth) const
 {
     const std::vector<POINT> nearPoints = BuildJackNearSightPolygon(surfaceDepth);
 
@@ -466,7 +517,8 @@ std::vector<POINT> GameScene::BuildJackSightPolygon(float surfaceDepth) const
         lookAngle,
         SIGHT_ANGLE,
         SIGHT_DISTANCE,
-        STEP_COUNT);
+        STEP_COUNT,
+        m_jackCollider);
 
     if (worldPoints.size() < 2)
         return points;
@@ -518,7 +570,8 @@ std::vector<POINT> GameScene::BuildJackNearSightPolygon(float surfaceDepth) cons
         180.f,
         360.f,
         SIGHT_RADIUS,
-        STEP_COUNT);
+        STEP_COUNT,
+        m_jackCollider);
 
     points.reserve(worldPoints.size());
 
@@ -554,8 +607,130 @@ void GameScene::SyncPlayerView()
     if (m_map != nullptr)
         m_map->SetCamera(m_activeCam);
 
+    for (const auto& object : GetObjects(Layer::Enemy))
+    {
+        if (auto* guard = dynamic_cast<Guard*>(object.get()))
+            guard->SetCamera(m_activeCam);
+    }
+
     for (Valuable* valuable : m_valuables)
     {
         valuable->SetCamera(m_activeCam);
     }
+}
+
+void GameScene::RenderPathGrid(HDC hdc)
+{
+    if (m_map == nullptr || m_activeCam == nullptr)
+        return;
+
+    const TileMapData& mapData = m_map->GetTileMapData();
+
+    HPEN walkablePen = ::CreatePen(
+        PS_SOLID, 1, RGB(0, 255, 0));
+
+    HPEN blockedPen = ::CreatePen(
+        PS_SOLID, 1, RGB(255, 0, 0));
+
+    HPEN oldPen = static_cast<HPEN>(
+        ::SelectObject(hdc, walkablePen));
+
+    HBRUSH oldBrush = static_cast<HBRUSH>(
+        ::SelectObject(hdc, ::GetStockObject(NULL_BRUSH)));
+
+    for (int row = 0; row < mapData.GetRows(); ++row)
+    {
+        for (int column = 0; column < mapData.GetColumns(); ++column)
+        {
+            const Vec2 worldLeftTop = {
+                static_cast<float>(column * mapData.GetTileWidth()),
+                static_cast<float>(row * mapData.GetTileHeight())
+            };
+
+            const Vec2 worldRightBottom = {
+                static_cast<float>((column + 1) * mapData.GetTileWidth()),
+                static_cast<float>((row + 1) * mapData.GetTileHeight())
+            };
+
+            const Vec2 screenLeftTop =
+                m_activeCam->WorldToScreen(worldLeftTop);
+
+            const Vec2 screenRightBottom =
+                m_activeCam->WorldToScreen(worldRightBottom);
+
+            const bool walkable =
+                m_pathFinder.IsWalkable(column, row);
+
+            ::SelectObject(
+                hdc, walkable ? walkablePen : blockedPen);
+
+            ::Rectangle(
+                hdc,
+                static_cast<int>(screenLeftTop.x) + 1,
+                static_cast<int>(screenLeftTop.y) + 1,
+                static_cast<int>(screenRightBottom.x) - 1,
+                static_cast<int>(screenRightBottom.y) - 1);
+        }
+    }
+
+    ::SelectObject(hdc, oldBrush);
+    ::SelectObject(hdc, oldPen);
+
+    ::DeleteObject(blockedPen);
+    ::DeleteObject(walkablePen);
+}
+
+void GameScene::RenderDebugPath(HDC hdc)
+{
+    if (m_activeCam == nullptr || m_debugPath.empty())
+        return;
+
+    HBRUSH brush = ::CreateSolidBrush(RGB(255, 220, 0));
+    if (brush == nullptr)
+        return;
+
+    for (const Vec2& worldPoint : m_debugPath)
+    {
+        const Vec2 screenPoint = m_activeCam->WorldToScreen(worldPoint);
+        const LONG x = static_cast<LONG>(screenPoint.x);
+        const LONG y = static_cast<LONG>(screenPoint.y);
+
+        const RECT marker = { x - 4, y - 4, x + 4, y + 4 };
+        ::FillRect(hdc, &marker, brush);
+    }
+
+    ::DeleteObject(brush);
+}
+
+Guard& GameScene::SpawnGuard(int column, int row)
+{
+    Guard* guard = AddObject<Guard>(Layer::Enemy);
+    guard->SetPos(m_pathFinder.CellToWorld(column, row));
+    guard->SetSize({ 40.f, 40.f });
+    guard->SetCamera(m_activeCam);
+    return *guard;
+}
+
+void GameScene::SetGuardPatrol(Guard& guard, const std::vector<POINT>& destinations)
+{
+    const Vec2 start = guard.GetPos();
+
+    std::vector<Vec2> patrolPath;
+    std::vector<Vec2> segment;
+    Vec2 from = start;
+
+    for (std::size_t i = 0; i <= destinations.size(); ++i)
+    {
+        const Vec2 destination = i < destinations.size()
+            ? m_pathFinder.CellToWorld(destinations[i].x, destinations[i].y)
+            : start;
+
+        if (!m_pathFinder.FindPath(from, destination, segment))
+            return;
+
+        patrolPath.insert(patrolPath.end(), segment.begin(), segment.end());
+        from = destination;
+    }
+
+    guard.SetPath(patrolPath, true);
 }

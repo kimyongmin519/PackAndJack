@@ -9,8 +9,12 @@
 void Core::MainUpdate()
 {
 	Time::Update();
-	m_viewSwitchNoise.Update(Time::GetUnscaledDT());
 	Input::Update();
+
+	if (GET_SINGLE(SubWindowManager)->UpdateSettings(Time::GetUnscaledDT()))
+		return;
+
+	m_viewSwitchNoise.Update(Time::GetUnscaledDT());
 	// 게임 로직
 	GET_SINGLE(SceneManager)->Update();
 	// 물리: 쌓인 시간만큼 1/60초씩(흔한 물리들이 기본값 60)
@@ -181,6 +185,7 @@ void Core::MainRender()
 	if (::GetClientRect(m_hWnd, &mainArea))
 	{
 		m_viewSwitchNoise.Render(m_hDC, mainArea);
+		GET_SINGLE(SubWindowManager)->RenderSettingsOverlay(m_hDC, mainArea);
 	}
 
 	GET_SINGLE(SceneManager)->NotifyFramePresented();

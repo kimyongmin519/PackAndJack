@@ -5,6 +5,7 @@
 
 class Camera;
 class Texture;
+class Animator;
 class Jack :public Object
 {
 public:
@@ -13,11 +14,11 @@ public:
     void Update() override;
     void Render(HDC hdc) override;
     void ToggleItem();
+    void PlayCollectAnimation();
+    void SetCamera(const Camera* camera);
+    void UpdateDetection(int observerCount, float deltaTime);
+    float GetDetection() const { return m_detection; }
 public:
-    void SetCamera(const Camera* camera)
-    {
-        m_camera = camera;
-    }
     void SetMoveEnabled(bool enabled)
     {
         m_moveEnabled = enabled;
@@ -26,12 +27,10 @@ public:
     {
         return m_equippedItem;
     }
-
     bool IsFlashlightEquipped() const
     {
         return m_equippedItem == EquimentType::Flashlight;
     }
-
     bool CanCollectValuables() const
     {
         return m_moveEnabled &&
@@ -42,12 +41,14 @@ private:
 
     Texture* m_jackTex = nullptr;
     float m_moveSpeed = 150.f;
+    float m_detection = 0.f;
     CircleCollider* m_collider;
     bool m_moveEnabled = true;
 
 private:
     EquimentType m_equippedItem = EquimentType::Flashlight;
     
+    Animator* m_animator = nullptr;
     Texture* m_flashlightTex = nullptr;
     Texture* m_moneyBagTex = nullptr;
 

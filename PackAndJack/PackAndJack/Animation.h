@@ -9,6 +9,7 @@ public:
 	//void (*m_test)(); // 함수 포인터
 	void Update();
 	void Render(HDC hdc);
+	void Render(HDC hdc, Vec2 pos, Vec2 size, float angle);
 	void Reset();
 public:
 	// 프레임 사이즈 
@@ -17,6 +18,11 @@ public:
 	void SetStartEvent(std::function<void()> fn) { m_startEvent = std::move(fn); }
 	void SetEndEvent(std::function<void()> fn) { m_endEvent = std::move(fn); }
 	void AddFrameEvent(int frame, std::function<void()> fn);
+public:
+	void SetPlaybackSpeed(float speed)
+	{
+		m_playbackSpeed = std::max(speed, 0.f);
+	}
 private:
 	void EnterFrame(int frame);
 	bool IsCurrent() const;
@@ -29,7 +35,10 @@ private:
 	int m_count = 1; // 몇개 칸
 	float m_frameTime = 0.1f;
 	int m_frameIndex = 0;
+
 	float m_timer = 0.f;
+	float m_playbackSpeed = 1.f;
+
 	bool m_finished = false;
 	bool m_loop = true;
 	std::function<void()> m_startEvent;

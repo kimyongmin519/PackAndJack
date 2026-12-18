@@ -63,6 +63,9 @@
     <Filter Include="Engine\07.Module\PathAI">
       <UniqueIdentifier>{b935cfc3-f004-4423-a46c-be7601777456}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\02.Object\StageSceneOnly">
+      <UniqueIdentifier>{753fb27d-656b-4065-8636-215549d29526}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -185,7 +188,7 @@
     <ClInclude Include="Ease.h">
       <Filter>Engine\07.Module</Filter>
     </ClInclude>
-    <ClInclude Include="MoveTween.h">
+    <ClInclude Include="Vec2Tween.h">
       <Filter>Engine\07.Module</Filter>
     </ClInclude>
     <ClInclude Include="ViewSwitchNoise.h">
@@ -220,6 +223,15 @@
     </ClInclude>
     <ClInclude Include="GridPathFinder.h">
       <Filter>Engine\07.Module\PathAI</Filter>
+    </ClInclude>
+    <ClInclude Include="RhythmObj.h">
+      <Filter>Engine\02.Object\StageSceneOnly</Filter>
+    </ClInclude>
+    <ClInclude Include="Guard.h">
+      <Filter>Engine\02.Object</Filter>
+    </ClInclude>
+    <ClInclude Include="StageSelectionManager.h">
+      <Filter>Engine\01.Manager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -335,7 +347,7 @@
     <ClCompile Include="IrisTransition.cpp">
       <Filter>Engine\06.UI</Filter>
     </ClCompile>
-    <ClCompile Include="MoveTween.cpp">
+    <ClCompile Include="Vec2Tween.cpp">
       <Filter>Engine\07.Module</Filter>
     </ClCompile>
     <ClCompile Include="ViewSwitchNoise.cpp">
@@ -368,5 +380,17 @@
     <ClCompile Include="GridPathFinder.cpp">
       <Filter>Engine\07.Module\PathAI</Filter>
     </ClCompile>
+    <ClCompile Include="RhythmObj.cpp">
+      <Filter>Engine\02.Object\StageSceneOnly</Filter>
+    </ClCompile>
+    <ClCompile Include="Guard.cpp">
+      <Filter>Engine\02.Object</Filter>
+    </ClCompile>
+    <ClCompile Include="StageSelectionManager.cpp">
+      <Filter>Engine\01.Manager</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ClassDiagram.cd" />
   </ItemGroup>
 </Project>

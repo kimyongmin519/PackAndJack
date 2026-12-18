@@ -45,6 +45,7 @@ public:							// 가변인자
 public:
 	virtual void Update() {};
 	virtual void Render(HDC hdc) {}
+	virtual void RenderUI(HDC hdc) {};
 	virtual void FixedUpdate(float dt) {}
 	void ComponentUpdate();
 	void ComponentRender(HDC hdc);

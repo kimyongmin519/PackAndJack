@@ -1,7 +1,7 @@
 #include "pch.h"
-#include "MoveTween.h"
+#include "Vec2Tween.h"
 
-void MoveTween::DoMove(Vec2 start,Vec2 end ,float duration,EaseFunction easing)
+void Vec2Tween::Start(Vec2 start,Vec2 end ,float duration, EaseFunction easing)
 {
     m_start = start;
     m_destination = end;
@@ -14,17 +14,18 @@ void MoveTween::DoMove(Vec2 start,Vec2 end ,float duration,EaseFunction easing)
     m_value = m_duration > 0.f ? m_start : m_destination;
 }
 
-Vec2 MoveTween::Update(float dt)
+//업데이트가 매번 이징밸류를 뱉는 방식.
+Vec2 Vec2Tween::Update(float dt)
 {
     if (!IsPlaying())
         return m_value;
 
-    m_elapsed = std::min(m_elapsed + std::max(dt, 0.f),m_duration);
+    m_elapsed = std::min(m_elapsed + std::max(dt, 0.f) ,m_duration);
 
-    const float t = m_elapsed / m_duration;
+    const float t = m_elapsed / m_duration; //러핑
     const float easedT = m_easing(t);
 
-    m_value = m_start + (m_destination - m_start) * easedT;
+    m_value = m_start + ((m_destination - m_start) * easedT);
 
     if (!IsPlaying())
         m_value = m_destination;

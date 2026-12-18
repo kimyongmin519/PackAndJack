@@ -18,6 +18,7 @@ public:
     void Init(ValuableType type);
 	void Update() override;
 	void Render(HDC hdc) override;
+    void RenderUI(HDC hdc) override;
     void SetCollectedCallback(const std::function<void(Valuable*)>& callback);
 
     void SetJack(const Jack* jack)

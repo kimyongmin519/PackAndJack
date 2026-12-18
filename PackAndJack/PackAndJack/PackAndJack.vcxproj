@@ -160,9 +160,11 @@
     <ClInclude Include="GameScene.h" />
     <ClInclude Include="GDISelector.h" />
     <ClInclude Include="GridPathFinder.h" />
+    <ClInclude Include="Guard.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="IrisTransition.h" />
-    <ClInclude Include="MoveTween.h" />
+    <ClInclude Include="StageSelectionManager.h" />
+    <ClInclude Include="Vec2Tween.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="Pack.h" />
     <ClInclude Include="pch.h" />
@@ -172,6 +174,7 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="PackAndJack.h" />
+    <ClInclude Include="RhythmObj.h" />
     <ClInclude Include="Rigidbody.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneManager.h" />
@@ -217,10 +220,12 @@
     <ClCompile Include="GameScene.cpp" />
     <ClCompile Include="GDISelector.cpp" />
     <ClCompile Include="GridPathFinder.cpp" />
+    <ClCompile Include="Guard.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="IrisTransition.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="MoveTween.cpp" />
+    <ClCompile Include="StageSelectionManager.cpp" />
+    <ClCompile Include="Vec2Tween.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="Pack.cpp" />
     <ClCompile Include="pch.cpp">
@@ -230,6 +235,7 @@
     <ClCompile Include="Jack.cpp" />
     <ClCompile Include="PlayerController.cpp" />
     <ClCompile Include="ResourceManager.cpp" />
+    <ClCompile Include="RhythmObj.cpp" />
     <ClCompile Include="Rigidbody.cpp" />
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneManager.cpp" />
@@ -250,6 +256,9 @@
     <ClCompile Include="Valuable.cpp" />
     <ClCompile Include="ViewSwitchNoise.cpp" />
     <ClCompile Include="Window.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ClassDiagram.cd" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

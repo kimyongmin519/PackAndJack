@@ -67,7 +67,7 @@ void PlayerController::ChangeView(ViewMode mode)
 	m_jack->SetMoveEnabled(!isPack);
 	m_pack->SetControlEnabled(isPack);
 
-	GET_SINGLE(Core) -> SetPackMode(isPack); //뭐로 메인창 렌더할지도 설정해주기
+	GET_SINGLE(Core) -> SetPackMode(isPack); //CCTV창 렌더할지도 설정해주기
 
 	if (m_onViewChanged != nullptr) //포인터는 아니지만 명시적으로 표현하기 위해
 	{

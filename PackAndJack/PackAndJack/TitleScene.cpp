@@ -65,16 +65,13 @@ void TitleScene::InitRender()
 {
 	ReleaseRenderCache();
 
-	HDC referenceDC = GET_SINGLE(Core)->GetMainDC();
-	if (referenceDC == nullptr)
+	HDC refDC = GET_SINGLE(Core)->GetMainDC();
+	if (refDC == nullptr)
 		return;
 
-	m_hBackgroundCacheDC = ::CreateCompatibleDC(referenceDC);
-	if (m_hBackgroundCacheDC == nullptr)
-		return;
-
+	m_hBackgroundCacheDC = ::CreateCompatibleDC(refDC);
 	m_hBackgroundCacheBitmap = ::CreateCompatibleBitmap(
-		referenceDC, WINDOW_WIDTH, WINDOW_HEIGHT);
+		refDC, WINDOW_WIDTH, WINDOW_HEIGHT);
 
 	if (m_hBackgroundCacheBitmap == nullptr)
 	{

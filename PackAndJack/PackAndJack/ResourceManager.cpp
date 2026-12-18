@@ -95,10 +95,18 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"TitleJackRun", L"Texture\\Title_Only\\Jack_Run.bmp");
 	LoadTexture(L"TitlePackRun", L"Texture\\Title_Only\\Pack_Run.bmp");
 
+	//스테이지 씬
+	LoadTexture(L"Board", L"Texture\\Board.bmp");
+	LoadTexture(L"Jack_Visual", L"Texture\\UI\\Jack_Visual.bmp");
+	LoadTexture(L"Pack_Visual", L"Texture\\UI\\Pack_Visual.bmp");
+
+
 	//인게임 리소스들
 	LoadTexture(L"Jack", L"Texture\\Jack_Player.bmp");
+	LoadTexture(L"Jack_Collect", L"Texture\\Jack_Player_Collect_Sheet.bmp");
 	LoadTexture(L"Flashlight", L"Texture\\Flashlight.bmp");
 	LoadTexture(L"Money_Bag", L"Texture\\Money_Bag.bmp");
+	LoadTexture(L"Guard", L"Texture\\Guard.bmp");
 
 
 	//맵 리소스
@@ -117,6 +125,11 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Flashlight_Icon", L"Texture\\UI\\Flashlight_Icon.bmp");
 	LoadTexture(L"MoneyBag_Icon", L"Texture\\UI\\MoneyBag_Icon.bmp");
 	LoadTexture(L"Rob_Start_Btn", L"Texture\\UI\\Rob_Start_Btn.bmp");
+	LoadTexture(L"Arrow", L"Texture\\UI\\Arrow.bmp");
+	LoadTexture(L"Settings", L"Texture\\UI\\Settings.bmp");
+
+	LoadTexture(L"Post_Store", L"Texture\\UI\\Post_Store.bmp");
+	//LoadTexture(L"Post_Store_Lock", L"Texture\\UI\\Post_Store_Lock.bmp");
 
 	
 

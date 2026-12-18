@@ -14,7 +14,19 @@ bool Button::IsMouseInside() const
 	const Vec2 minPoint = center - harfSize;
 	const Vec2 maxPoint = center + harfSize;
 
-	const Vec2 mousePos = Input::GetMousePos();
+	Vec2 mousePos = Input::GetMousePos();
+
+	if (m_inputWindow != nullptr)
+	{
+		POINT cursor = {};
+		if (!::IsWindowVisible(m_inputWindow) ||
+			!::GetCursorPos(&cursor) ||
+			::WindowFromPoint(cursor) != m_inputWindow ||
+			!::ScreenToClient(m_inputWindow, &cursor))
+			return false;
+
+		mousePos = { cursor.x, cursor.y };
+	}
 
 	return mousePos.x >= minPoint.x &&
 		mousePos.x <= maxPoint.x &&
@@ -31,13 +43,14 @@ void Button::Update()
 		return;
 	}
 
+	//현재 활성화 (마우스 인풋 받는) 창 핸들
 	const HWND foregroundWnd = ::GetForegroundWindow();
 
 	const bool isGameActive =
-		foregroundWnd != nullptr && ::GetAncestor(foregroundWnd, GA_ROOTOWNER)
-		== GET_SINGLE(Core)->GetHwnd();
+		foregroundWnd != nullptr &&
+		::GetAncestor(foregroundWnd, GA_ROOTOWNER) == GET_SINGLE(Core)->GetHwnd();
 
-	//창이 비활성화되면 진행 중인 누름을 취소한다.
+	//창이 비활성화되면 진행 중인 프레스를 취소.
 	if (!isGameActive)
 	{
 		m_pressStartedInside = false;
@@ -47,13 +60,13 @@ void Button::Update()
 
 	const bool isInside = IsMouseInside();
 
-	//누르는 순간, 이 버튼 안에서 시작헸는지 기록한다.
+	//누르는 순간, 이 버튼 안에서 시작해ㅆ는지 기록.
 	if (Input::GetKeyDown(Key::LBUTTON))
 		m_pressStartedInside = isInside;
 
 	bool clicked = false;
 
-	//이 버튼에서 누르기 시작하고, 안에서 떼야 클릭이다.
+	//이 버튼에서 누르기 시작하고, 안에서 떼야 클릭.
 	if (Input::GetKeyUp(Key::LBUTTON))
 	{
 		clicked = m_pressStartedInside && isInside;
@@ -114,3 +127,5 @@ void Button::SetClickCallback(const std::function<void()>& callback)
 {
 	m_onClick = callback;
 }
+
+

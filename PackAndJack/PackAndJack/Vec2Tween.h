@@ -2,18 +2,18 @@
 #include "Vec2.h"
 #include "Ease.h"
 
-class MoveTween
+class Vec2Tween
 {
 public:
-    using EaseFunction = float (*)(float);
+    using EaseFunction = float (*)(float); //함수 포인터 정?의
 
     //해당 좌표까지 이동
-    void DoMove(Vec2 start, Vec2 end ,float duration,EaseFunction easing = Ease::InOutCubic);
+    void Start(Vec2 start, Vec2 end ,float duration,EaseFunction easing = Ease::InOutCubic);
 
     //시작점에서 해당 이동량 만큼 이동
-    void DoMoveBy( Vec2 start, Vec2 offset, float duration, EaseFunction easing = Ease::InOutCubic)
+    void StartBy( Vec2 start, Vec2 offset, float duration, EaseFunction easing = Ease::InOutCubic)
     {
-        DoMove(start, start + offset, duration, easing);
+        Start(start, start + offset, duration, easing);
     }
 
     Vec2 Update(float dt);

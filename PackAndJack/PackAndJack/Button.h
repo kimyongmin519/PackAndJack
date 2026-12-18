@@ -22,6 +22,10 @@ public:
 
 	void SetClickCallback(const std::function<void()>& callback);
 	float GetVisualScale() const { return m_visualScale;	 }
+	void SetInputWindow(HWND window)
+	{
+		m_inputWindow = window;
+	}
 private:
 	bool IsMouseInside() const;
 	void UpdateVisualScale(bool clicked);
@@ -32,4 +36,6 @@ private:
 	bool m_pressStartedInside = false;
 
 	std::function<void()> m_onClick;
+
+	HWND m_inputWindow = nullptr;
 };

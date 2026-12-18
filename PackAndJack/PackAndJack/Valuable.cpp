@@ -64,6 +64,12 @@ void Valuable::Render(HDC hdc)
 	const Vec2 screenSize = GetSize() * m_camera->GetZoom();
 	const Texture* texture = IsMouseOver() || isPackMode ? m_outlineTexture : m_texture;
 	Utils::DrawTexture(hdc, texture, screenPosition, screenSize);
+}
+
+void Valuable::RenderUI(HDC hdc)
+{
+	if (m_collected || m_camera == nullptr)
+		return;
 
 	RenderProgressBar(hdc);
 }
@@ -82,14 +88,10 @@ void Valuable::RenderProgressBar(HDC hdc)
 	const Vec2 worldTop = GetPos() - Vec2{ 0.f, GetSize().y * 0.5f };
 
 	const Vec2 screenTop =m_camera->WorldToScreen(worldTop);
-	const LONG left = static_cast<LONG>(std::lround(
-		screenTop.x - PROGRESS_BAR_WIDTH * 0.5f));
-	const LONG top = static_cast<LONG>(std::lround(
-		screenTop.y - PROGRESS_BAR_GAP - PROGRESS_BAR_HEIGHT));
-	const LONG width =
-		static_cast<LONG>(PROGRESS_BAR_WIDTH); 
-	const LONG height =
-		static_cast<LONG>(PROGRESS_BAR_HEIGHT);
+	const LONG left = static_cast<LONG>(std::lround(screenTop.x - PROGRESS_BAR_WIDTH * 0.5f));
+	const LONG top = static_cast<LONG>(std::lround(screenTop.y - PROGRESS_BAR_GAP - PROGRESS_BAR_HEIGHT));
+	const LONG width =static_cast<LONG>(PROGRESS_BAR_WIDTH); 
+	const LONG height =static_cast<LONG>(PROGRESS_BAR_HEIGHT);
 
 	RECT backgroundArea = {
 		left, top, left + width, top + height

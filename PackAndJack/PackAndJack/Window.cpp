@@ -156,9 +156,21 @@ LRESULT Window::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_MOUSEWHEEL:
         m_wheelDelta += GET_WHEEL_DELTA_WPARAM(wParam);
         break;
+    case WM_SYSCOMMAND:
+        if (hWnd == GET_SINGLE(Core)->GetHwnd() && (wParam & 0xFFF0) == SC_MOVE)
+            return 0;
+
+        return ::DefWindowProc(hWnd, message, wParam, lParam);
     case WM_MOVE:
         //UpdateSideWindowPositions();
         break;
+    case WM_CLOSE:
+        if (hWnd == GET_SINGLE(SubWindowManager)->GetWindow(SubWindowType::SettingsPanel))
+        {
+            GET_SINGLE(SubWindowManager)->CloseSettingsPanel();
+            return 0;
+        }
+        return ::DefWindowProc(hWnd, message, wParam, lParam);
     case WM_DESTROY:
         if (hWnd == GET_SINGLE(Core)->GetHwnd()) //메인 창일 때만 종료
             ::PostQuitMessage(0);

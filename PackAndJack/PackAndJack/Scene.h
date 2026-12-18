@@ -30,6 +30,10 @@ protected:
 	virtual void OnRender(HDC hdc) {}
 	virtual void OnRenderSubWindow(SubWindowType type,HDC hdc,const RECT& area){}
 	virtual void OnRelease() {}
+	const std::vector<std::unique_ptr<Object>>& GetObjects(Layer layer) const
+	{
+		return m_objects[static_cast<UINT>(layer)];
+	}
 public:
 	template<ObjectType T>
 	T* AddObject(Layer layer)

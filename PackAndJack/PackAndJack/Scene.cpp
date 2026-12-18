@@ -48,7 +48,20 @@ void Scene::Render(HDC hdc)
 			obj->ComponentRender(hdc); // ºÎÇ°
 		}
 	}
+	//Ãß°¡ ·»´õ
 	OnRender(hdc);
+
+	//°´Ã¼ UI
+	for (auto& layer : m_objects)
+	{
+		for (auto& obj : layer)
+		{
+			if (!obj->IsActive() || obj->IsDead())
+				continue;
+
+			obj->RenderUI(hdc);
+		}
+	}
 }
 
 void Scene::RenderSubWindow(SubWindowType type, HDC hdc, const RECT& area)

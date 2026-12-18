@@ -1,6 +1,7 @@
 #pragma once
 #include "Scene.h"
-#include "MoveTween.h"
+#include "Vec2Tween.h"
+
 
 constexpr float SPOTLIGHT_RADIUS = 370.f;
 constexpr float GROUND_Y_OFFSET = 50.f;
@@ -36,7 +37,7 @@ private:
 	TitlePack* m_pack = nullptr;
 	Texture* m_logoTex = nullptr;
 
-	MoveTween m_leftSpotlightMove;
-	MoveTween m_rightSpotlightMove;
+	Vec2Tween m_leftSpotlightMove;
+	Vec2Tween m_rightSpotlightMove;
 
 };

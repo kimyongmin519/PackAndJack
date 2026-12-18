@@ -2,19 +2,20 @@
 #include "SightBuilder.h"
 #include "CollisionManager.h"
 
-SightBuilder::ViewCastInfo SightBuilder::CastView(Vec2 origin, float angle, float maxDistance)
+SightBuilder::ViewCastInfo SightBuilder::CastView(Vec2 origin, float angle, float maxDistance, const Collider* ignoreCollider)
 {
 	const float radian = DegToRad(angle);
 	const Vec2 dir = { std::cos(radian),std::sin(radian) };
 
 	const UINT targetLayerMask =
 		(1u << static_cast<UINT>(Layer::Obstacle)) |
-		(1u << static_cast<UINT>(Layer::Enemy));
+		(1u << static_cast<UINT>(Layer::Enemy)) |
+		(1u << static_cast<UINT>(Layer::Player));
 
 	RaycastHit hit;
 
 	const bool isHit = GET_SINGLE(CollisionManager)
-		->Raycast(origin, dir, maxDistance, hit, targetLayerMask);
+		->Raycast(origin, dir, maxDistance, hit, targetLayerMask, ignoreCollider);
 
 	ViewCastInfo result;
 	result.hit = isHit;
@@ -36,7 +37,7 @@ SightBuilder::ViewCastInfo SightBuilder::CastView(Vec2 origin, float angle, floa
 
 //두 광선 사이에서, 벽 때문에 시야가 달라지는 경계를 이분 탐색으로 더 정확히 찾는다.
 SightBuilder::EdgeInfo SightBuilder::FindEdge(Vec2 origin, const ViewCastInfo& first,
-	const ViewCastInfo& second, float maxDistance, int iterations, float distanceThreshold)
+	const ViewCastInfo& second, float maxDistance, int iterations, float distanceThreshold, const Collider* ignoreCollider)
 {
 	float firstAngle = first.angle;
 	float secondAngle = second.angle;
@@ -49,7 +50,7 @@ SightBuilder::EdgeInfo SightBuilder::FindEdge(Vec2 origin, const ViewCastInfo& f
 	{
 		const float middleAngle = (firstAngle + secondAngle) * 0.5f;
 		
-		const ViewCastInfo middle = CastView(origin, middleAngle, maxDistance); //중간 각도로 레이를 쏜다.
+		const ViewCastInfo middle = CastView(origin, middleAngle, maxDistance, ignoreCollider); //중간 각도로 레이를 쏜다.
 		const bool distanceExceeded = std::abs(first.distance - middle.distance) > distanceThreshold; //첫 레이 거리와 중간 거리가 비슷한지 검사.
 
 		if (middle.hit == first.hit && !distanceExceeded) //첫번째 레이와 충돌도 했으면서 거리도 비슷하면
@@ -69,7 +70,7 @@ SightBuilder::EdgeInfo SightBuilder::FindEdge(Vec2 origin, const ViewCastInfo& f
 
 //전체 시야를 스텝 카운트만큼 훑어주고 경계가 애매한 부분은 FindEdge를 호출해준다.
 std::vector<Vec2> SightBuilder::Build(Vec2 origin, float lookAngle,
-	float viewAngle, float maxDistance, int stepCount)
+	float viewAngle, float maxDistance, int stepCount, const Collider* ignoreCollider)
 {
 	std::vector<Vec2> points;
 
@@ -90,7 +91,7 @@ std::vector<Vec2> SightBuilder::Build(Vec2 origin, float lookAngle,
 	{
 		const float angle = startAngle + stepAngle * i;
 
-		const ViewCastInfo current = CastView(origin, angle, maxDistance); //angle로 광선 발사.
+		const ViewCastInfo current = CastView(origin, angle, maxDistance, ignoreCollider); //angle로 광선 발사.
 
 		if (i > 0)
 		{
@@ -108,7 +109,8 @@ std::vector<Vec2> SightBuilder::Build(Vec2 origin, float lookAngle,
 					current,
 					maxDistance,
 					EDGE_ITERATIONS,
-					EDGE_DISTANCE_THRESHOLD); //파인드 엣지로 포인트 a,b를 뽑고
+					EDGE_DISTANCE_THRESHOLD,
+					ignoreCollider); //파인드 엣지로 포인트 a,b를 뽑고
 
 				points.push_back(edge.pointA); //중간 레이들로 찾은 두 점을 포인트 벡터에 넣어준다.
 				points.push_back(edge.pointB);

@@ -172,13 +172,13 @@ void TitleIntroScene::RenderSubSpotlightOne()
 		-SPOTLIGHT_TARGET_OFFSET_Y
 	};
 
-	m_leftSpotlightMove.DoMove(
+	m_leftSpotlightMove.Start(
 		leftStart,
 		leftDestination,
 		SPOTLIGHT_MOVE_DURATION,
 		Ease::InOutCubic);
 
-	m_rightSpotlightMove.DoMove(
+	m_rightSpotlightMove.Start(
 		rightStart,
 		rightDestination,
 		SPOTLIGHT_MOVE_DURATION,
@@ -194,13 +194,13 @@ void TitleIntroScene::RenderSubSpotlightMoveTwo()
 	const Vec2 leftDestination = { leftStart.x, rightStart.y };
 	const Vec2 rightDestination = { rightStart.x, leftStart.y };
 
-	m_leftSpotlightMove.DoMove(
+	m_leftSpotlightMove.Start(
 		leftStart,
 		leftDestination,
 		SPOTLIGHT_MOVE_DURATION,
 		Ease::InOutCubic);
 
-	m_rightSpotlightMove.DoMove(
+	m_rightSpotlightMove.Start(
 		rightStart,
 		rightDestination,
 		SPOTLIGHT_MOVE_DURATION,

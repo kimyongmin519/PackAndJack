@@ -2,6 +2,10 @@
 #include "Animator.h"
 #include "Animation.h"
 #include "ResourceManager.h"
+#include "Object.h"
+#include "Camera.h"
+
+
 void Animator::Update()
 {
 	if (m_cur != nullptr)
@@ -10,8 +14,21 @@ void Animator::Update()
 
 void Animator::Render(HDC hdc)
 {
-	if (m_cur != nullptr)
-		m_cur->Render(hdc);
+	if (m_cur == nullptr)
+		return;
+
+	const Object* owner = GetOwner();
+
+	Vec2 drawPos = owner->GetPos();
+	Vec2 drawSize = owner->GetSize();	
+
+	if (m_camera != nullptr)
+	{
+		drawPos = m_camera->WorldToScreen(drawPos);
+		drawSize *= m_camera->GetZoom();
+	}
+
+	m_cur->Render(hdc, drawPos, drawSize, owner->GetAngle());
 }
 
 void Animator::Play(const wstring& name)
