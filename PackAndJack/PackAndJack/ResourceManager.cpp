@@ -40,20 +40,22 @@ void ResourceManager::RegisterPens()
 
 void ResourceManager::RegisterFonts()
 {
+	::AddFontResourceExW(L"Font\\hippy.ttf", FR_PRIVATE, nullptr);
+
 	m_fonts[static_cast<size_t>(FontType::Default)] = ::CreateFontW(-32, 0, 0, 0,
 		FW_BOLD, FALSE, FALSE, FALSE,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"¸¼Àº °íµñ");
+		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"È÷ÇÇÃ¼");
 
 	m_fonts[static_cast<size_t>(FontType::DefaultSmall)] = ::CreateFontW(-20, 0, 0, 0,
 		FW_BOLD, FALSE, FALSE, FALSE,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"¸¼Àº °íµñ");
+		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"È÷ÇÇÃ¼");
 
 	m_fonts[static_cast<size_t>(FontType::Description)] = ::CreateFontW(-12, 0, 0, 0,
 		FW_BOLD, FALSE, FALSE, FALSE,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"¸¼Àº °íµñ");
+		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"È÷ÇÇÃ¼");
 }
 
 void ResourceManager::Release()
@@ -76,6 +78,7 @@ void ResourceManager::Release()
 	}
 
 	m_textures.clear();
+	::RemoveFontResourceExW(L"Font\\hippy.ttf", FR_PRIVATE, nullptr);
 }
 
 Texture* ResourceManager::GetTexture(const wstring& key) const
@@ -99,7 +102,8 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Board", L"Texture\\Board.bmp");
 	LoadTexture(L"Jack_Visual", L"Texture\\UI\\Jack_Visual.bmp");
 	LoadTexture(L"Pack_Visual", L"Texture\\UI\\Pack_Visual.bmp");
-
+	LoadTexture(L"Post_Store", L"Texture\\UI\\Post_Store.bmp");
+	LoadTexture(L"Post_Bank", L"Texture\\UI\\Post_Bank.bmp");
 
 	//ÀÎ°ÔÀÓ ¸®¼Ò½ºµé
 	LoadTexture(L"Jack", L"Texture\\Jack_Player.bmp");
@@ -118,6 +122,7 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Snack_Item_Outline", L"Texture\\Snack_Item_Outline.bmp");
 
 	LoadTexture(L"Store_Tileset",L"Texture\\Map\\Store_Map\\Store_Map_Tileset.bmp");
+	LoadTexture(L"Bank_Tileset",L"Texture\\Map\\Bank_Map\\Maze_Tileset.bmp");
 	
 	//UI
 	LoadTexture(L"Jack_Icon", L"Texture\\UI\\Jack_Icon.bmp");
@@ -125,13 +130,22 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Flashlight_Icon", L"Texture\\UI\\Flashlight_Icon.bmp");
 	LoadTexture(L"MoneyBag_Icon", L"Texture\\UI\\MoneyBag_Icon.bmp");
 	LoadTexture(L"Rob_Start_Btn", L"Texture\\UI\\Rob_Start_Btn.bmp");
+	LoadTexture(L"Retry_Btn", L"Texture\\UI\\Retry_Btn.bmp");
+	LoadTexture(L"Stage_Select_Btn", L"Texture\\UI\\Stage_Select_Btn.bmp");
 	LoadTexture(L"Arrow", L"Texture\\UI\\Arrow.bmp");
 	LoadTexture(L"Settings", L"Texture\\UI\\Settings.bmp");
 
-	LoadTexture(L"Post_Store", L"Texture\\UI\\Post_Store.bmp");
 	//LoadTexture(L"Post_Store_Lock", L"Texture\\UI\\Post_Store_Lock.bmp");
 
-	
+	LoadTexture(L"Star_Fill", L"Texture\\UI\\Star_Fill.bmp");
+	LoadTexture(L"Star_Empty", L"Texture\\UI\\Star_Empty.bmp");
+
+	//ÄÆ¾À
+	LoadTexture(L"GameOverCut_1", L"Texture\\CutScene\\GameOverCut_1.bmp");
+	LoadTexture(L"GameOverCut_2", L"Texture\\CutScene\\GameOverCut_2.bmp");
+	LoadTexture(L"GameOverCut_3", L"Texture\\CutScene\\GameOverCut_3.bmp");
+
+	LoadTexture(L"GameClearCut", L"Texture\\CutScene\\GameClearCut.bmp");
 
 }
 

@@ -144,6 +144,7 @@
   <ItemGroup>
     <ClInclude Include="Animation.h" />
     <ClInclude Include="Animator.h" />
+    <ClInclude Include="BankGameScene.h" />
     <ClInclude Include="BoxCollider.h" />
     <ClInclude Include="Button.h" />
     <ClInclude Include="Camera.h" />
@@ -157,13 +158,17 @@
     <ClInclude Include="Enums.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="GameMap.h" />
+    <ClInclude Include="GameOverScene.h" />
     <ClInclude Include="GameScene.h" />
     <ClInclude Include="GDISelector.h" />
     <ClInclude Include="GridPathFinder.h" />
     <ClInclude Include="Guard.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="IrisTransition.h" />
+    <ClInclude Include="ResultScene.h" />
+    <ClInclude Include="SoundSettingsPanel.h" />
     <ClInclude Include="StageSelectionManager.h" />
+    <ClInclude Include="StoreGameScene.h" />
     <ClInclude Include="Vec2Tween.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="Pack.h" />
@@ -197,6 +202,7 @@
     <ClInclude Include="Vec2.h" />
     <ClInclude Include="ViewSwitchNoise.h" />
     <ClInclude Include="Window.h" />
+    <ClInclude Include="WindowShake.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="PackAndJack.rc" />
@@ -208,6 +214,7 @@
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="Animator.cpp" />
+    <ClCompile Include="BankGameScene.cpp" />
     <ClCompile Include="BoxCollider.cpp" />
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="Camera.cpp" />
@@ -217,6 +224,7 @@
     <ClCompile Include="Component.cpp" />
     <ClCompile Include="Core.cpp" />
     <ClCompile Include="GameMap.cpp" />
+    <ClCompile Include="GameOverScene.cpp" />
     <ClCompile Include="GameScene.cpp" />
     <ClCompile Include="GDISelector.cpp" />
     <ClCompile Include="GridPathFinder.cpp" />
@@ -224,7 +232,10 @@
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="IrisTransition.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="ResultScene.cpp" />
+    <ClCompile Include="SoundSettingsPanel.cpp" />
     <ClCompile Include="StageSelectionManager.cpp" />
+    <ClCompile Include="StoreGameScene.cpp" />
     <ClCompile Include="Vec2Tween.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="Pack.cpp" />
@@ -256,6 +267,7 @@
     <ClCompile Include="Valuable.cpp" />
     <ClCompile Include="ViewSwitchNoise.cpp" />
     <ClCompile Include="Window.cpp" />
+    <ClCompile Include="WindowShake.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd" />

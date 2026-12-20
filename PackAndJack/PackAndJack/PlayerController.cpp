@@ -4,6 +4,7 @@
 #include "Jack.h"
 #include "Pack.h"
 #include "Core.h"
+#include "SoundManager.h"
 
 const float JACK_CAM_WIDTH = 960.f;
 const float JACK_CAM_HEIGHT = 540.f;
@@ -40,15 +41,32 @@ void PlayerController::Update()
 	if (m_jack == nullptr || m_pack == nullptr)
 		return;
 
-	if (GET_KEYDOWN(Key::TAB))
+	constexpr float DRAIN_SECONDS = 5.f;
+	constexpr float RECHARGE_SECONDS = 10.f;
+	const bool isPack = m_viewMode == ViewMode::Pack;
+
+	const float batteryChange = isPack
+		? -fDT / DRAIN_SECONDS
+		: fDT / RECHARGE_SECONDS;
+
+	m_cctvBattery = std::clamp(m_cctvBattery + batteryChange, 0.f, 1.f);
+
+	if (isPack && m_cctvBattery <= 0.f)
 	{
-		const ViewMode nextMode =
-			m_viewMode == ViewMode::Jack ? ViewMode::Pack : ViewMode::Jack;
-
-		ChangeView(nextMode);
-
+		ChangeView(ViewMode::Jack);
 		GET_SINGLE(Core)->PlayViewSwitchNoise();
+		return;
 	}
+
+	if (!GET_KEYDOWN(Key::TAB))
+		return;
+
+	if (!isPack && m_cctvBattery <= 0.f)
+		return;
+
+	ChangeView(isPack ? ViewMode::Jack : ViewMode::Pack);
+	GET_SINGLE(Core)->PlayViewSwitchNoise();
+	GET_SINGLE(SoundManager)->Play("NoiseSwitch");
 }
 
 void PlayerController::ChangeView(ViewMode mode)

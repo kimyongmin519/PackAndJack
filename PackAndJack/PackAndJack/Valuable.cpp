@@ -62,7 +62,7 @@ void Valuable::Render(HDC hdc)
 
 	const Vec2 screenPosition = m_camera->WorldToScreen(GetPos());
 	const Vec2 screenSize = GetSize() * m_camera->GetZoom();
-	const Texture* texture = IsMouseOver() || isPackMode ? m_outlineTexture : m_texture;
+	const Texture* texture = (IsMouseOver() && CanInteract()) || isPackMode ? m_outlineTexture : m_texture;
 	Utils::DrawTexture(hdc, texture, screenPosition, screenSize);
 }
 

@@ -19,7 +19,7 @@ public:												\
 #define GET_KEYDOWN(key) Input::GetKeyDown(key)
 #define GET_KEYUP(key) Input::GetKeyUp(key)
 
-inline const wchar_t* TITLE_NAME = L"PackAndJack";
+inline const wchar_t* TITLE_NAME = L"PackAndJack!";
 constexpr int SUB_WIDTH = 300;
 constexpr int SUB_GAP = 100;
 constexpr int MAIN_OFFSET = SUB_WIDTH + SUB_GAP;
@@ -40,8 +40,9 @@ constexpr int RIGHT_SUBWINDOW_WIDTH = TILE * 5;
 constexpr int RIGHT_SUBWINDOW_HEIGHT = TILE * 5;
 constexpr int SIDE_SUBWINDOW_GAP = 10;
 
-constexpr int CCTV_WIDTH = 320;
-constexpr int CCTV_HEIGHT = 200;
+constexpr int CCTV_WIDTH = 480;
+constexpr int CCTV_HEIGHT = 300;
+constexpr int CCTV_BATTERY_HEIGHT = 25;
 
 //스테이지들 세팅값들
 constexpr float MAP_WIDTH = 1344.f;

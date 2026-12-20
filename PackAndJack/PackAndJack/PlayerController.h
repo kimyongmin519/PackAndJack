@@ -14,6 +14,8 @@ public:
 	void Update() override;
 
 	void ChangeView(ViewMode mode);
+	float GetCctvBattery() const { return m_cctvBattery; }
+public:
 
 	Jack* GetJack() const
 	{
@@ -57,5 +59,8 @@ private:
 	ViewMode m_viewMode = ViewMode::Jack;
 
 	std::function<void()> m_onViewChanged;
+
+
+	float m_cctvBattery = 1.f;
 };
 

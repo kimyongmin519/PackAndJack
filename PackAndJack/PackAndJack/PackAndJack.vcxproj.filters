@@ -66,6 +66,12 @@
     <Filter Include="Engine\02.Object\StageSceneOnly">
       <UniqueIdentifier>{753fb27d-656b-4065-8636-215549d29526}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\02.Object\UIObj">
+      <UniqueIdentifier>{8fb155d4-9f09-4c37-95f8-1857452b078a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\03.Scene\GameScene">
+      <UniqueIdentifier>{ddf65a5d-caac-432d-af1e-c0384373713c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -152,9 +158,6 @@
     <ClInclude Include="Rigidbody.h">
       <Filter>Engine\05.Component\Phisics</Filter>
     </ClInclude>
-    <ClInclude Include="GameScene.h">
-      <Filter>Engine\03.Scene</Filter>
-    </ClInclude>
     <ClInclude Include="TitleScene.h">
       <Filter>Engine\03.Scene</Filter>
     </ClInclude>
@@ -232,6 +235,27 @@
     </ClInclude>
     <ClInclude Include="StageSelectionManager.h">
       <Filter>Engine\01.Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="GameOverScene.h">
+      <Filter>Engine\03.Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundSettingsPanel.h">
+      <Filter>Engine\02.Object\UIObj</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowShake.h">
+      <Filter>Engine\07.Module</Filter>
+    </ClInclude>
+    <ClInclude Include="ResultScene.h">
+      <Filter>Engine\03.Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="GameScene.h">
+      <Filter>Engine\03.Scene\GameScene</Filter>
+    </ClInclude>
+    <ClInclude Include="StoreGameScene.h">
+      <Filter>Engine\03.Scene\GameScene</Filter>
+    </ClInclude>
+    <ClInclude Include="BankGameScene.h">
+      <Filter>Engine\03.Scene\GameScene</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -314,9 +338,6 @@
     <ClCompile Include="Rigidbody.cpp">
       <Filter>Engine\05.Component\Phisics</Filter>
     </ClCompile>
-    <ClCompile Include="GameScene.cpp">
-      <Filter>Engine\03.Scene</Filter>
-    </ClCompile>
     <ClCompile Include="TitleScene.cpp">
       <Filter>Engine\03.Scene</Filter>
     </ClCompile>
@@ -388,6 +409,27 @@
     </ClCompile>
     <ClCompile Include="StageSelectionManager.cpp">
       <Filter>Engine\01.Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="GameOverScene.cpp">
+      <Filter>Engine\03.Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundSettingsPanel.cpp">
+      <Filter>Engine\02.Object\UIObj</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowShake.cpp">
+      <Filter>Engine\07.Module</Filter>
+    </ClCompile>
+    <ClCompile Include="ResultScene.cpp">
+      <Filter>Engine\03.Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="GameScene.cpp">
+      <Filter>Engine\03.Scene\GameScene</Filter>
+    </ClCompile>
+    <ClCompile Include="StoreGameScene.cpp">
+      <Filter>Engine\03.Scene\GameScene</Filter>
+    </ClCompile>
+    <ClCompile Include="BankGameScene.cpp">
+      <Filter>Engine\03.Scene\GameScene</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

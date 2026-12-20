@@ -3,20 +3,87 @@
 #include "CollisionManager.h"
 #include "TitleScene.h"
 #include "TitleIntroScene.h"
-#include "GameScene.h"
+#include "StoreGameScene.h"
 #include "SubWindowManager.h"
 #include "StageScene.h"
+#include "GameOverScene.h"
+#include "ResultScene.h"
+#include "BankGameScene.h"
+#include <fstream>
 
 void SceneManager::Init()
 {
+	LoadStageRecords();
 	RegisterScene<TitleScene>(L"Title");
 	RegisterScene<TitleIntroScene>(L"TitleIntro");
 	RegisterScene<StageScene>(L"StageScene");
-	RegisterScene<GameScene>(L"MainGame");
+	RegisterScene<StoreGameScene>(L"Store");
+	RegisterScene<BankGameScene>(L"Bank");
+	RegisterScene<GameOverScene>(L"GameOver");
+	RegisterScene<ResultScene>(L"Result");
 
 	LoadScene(L"Title");
 }
 
+int SceneManager::GetBestStageStars(const wstring& sceneName) const
+{
+	auto iter = m_stageBestStars.find(sceneName);
+	return iter != m_stageBestStars.end() ? iter->second : 0;
+}
+
+void SceneManager::RecordStageBestStars(const wstring& sceneName, int stars)
+{
+	if (sceneName.empty())
+		return;
+
+	stars = std::clamp(stars, 0, 3);
+	int& bestStars = m_stageBestStars[sceneName];
+	if (stars <= bestStars)
+		return;
+
+	bestStars = stars;
+	SaveStageRecords();
+}
+
+void SceneManager::LoadStageRecords()
+{
+	m_stageBestStars.clear();
+
+	wchar_t localAppData[MAX_PATH] = {};
+	const DWORD pathLength = ::GetEnvironmentVariableW(
+		L"LOCALAPPDATA", localAppData, MAX_PATH);
+	if (pathLength == 0 || pathLength >= MAX_PATH)
+		return;
+
+	std::error_code error;
+	const fs::path saveDirectory = fs::path(localAppData) / L"PackAndJack";
+	fs::create_directories(saveDirectory, error);
+	if (error)
+		return;
+
+	m_stageRecordsPath = (saveDirectory / L"StageRecords.txt").wstring();
+	std::wifstream input{ fs::path(m_stageRecordsPath) };
+	wstring sceneName;
+	int stars = 0;
+	while (input >> sceneName >> stars)
+	{
+		if (!sceneName.empty() && stars >= 0 && stars <= 3)
+			m_stageBestStars[sceneName] = stars;
+	}
+}
+
+void SceneManager::SaveStageRecords() const
+{
+	if (m_stageRecordsPath.empty())
+		return;
+
+	std::wofstream output{ fs::path(m_stageRecordsPath), std::ios::trunc };
+	if (!output)
+		return;
+
+	for (const auto& [sceneName, stars] : m_stageBestStars)
+		output << sceneName << L' ' << stars << L'\n';
+}
 void SceneManager::LoadScene(const wstring& sceneName)
 {
 	auto iter = m_scenes.find(sceneName);
@@ -29,7 +96,7 @@ void SceneManager::LoadScene(const wstring& sceneName)
 	//	m_curScene->Init();
 }
 
-//¾À ÀüÈ¯ Æ®·£Áö¼Ç °ü·Ã
+//ï¿½ï¿½ ï¿½ï¿½È¯ Æ®ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 void SceneManager::TransitionTo(const wstring& sceneName)
 {
 	if (m_transition.IsActive() ||
@@ -112,7 +179,6 @@ void SceneManager::Flush()
 
 	bool openAfterChange = false;
 
-	// ¿ÏÀüÈ÷ ´ÝÈù È­¸éÀ» Ãâ·ÂÇÑ ÈÄ¿¡ ±³Ã¼, TransitionTo·Î ¾À ·Îµå¸¦ ÇßÀ» ¶§¸¸ ½ÇÇàµÇµµ·Ï
 	if (m_transitionScene != nullptr &&m_transition.IsCovered() &&
 		m_coveredPresented)
 	{
@@ -140,7 +206,7 @@ void SceneManager::Flush()
 	m_curScene->Init();
 	m_curScene->Flush();
 
-	// »õ ¾ÀÀÇ ÁØºñ°¡ ³¡³µÀ¸¸é ¿©´Â ¸ð¼Ç
+	// ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Øºï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½
 	if (openAfterChange)
 		m_transition.BeginOpen();
 }

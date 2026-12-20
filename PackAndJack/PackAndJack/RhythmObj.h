@@ -22,7 +22,7 @@ private:
     void InitRotationCache(HDC refDC);
     void ReleaseRotationCache();
 private:
-    static constexpr float BEAT_INTERVAL = 60.f / 120.f;
+    static constexpr float BEAT_INTERVAL = 60.f / 133.f;
     static constexpr float GROW_DURATION = 0.08f;
     static constexpr float RETURN_DURATION = 0.22f;
     static constexpr float POP_SCALE = 0.85f;

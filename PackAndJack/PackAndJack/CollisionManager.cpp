@@ -168,8 +168,8 @@ void CollisionManager::Resolve(Collider* a, Collider* b)
 void CollisionManager::Update()
 {
 	// 충돌 모양 보기 켜기/끄기
-	if (GET_KEYDOWN(Key::F1))
-		Collider::ToggleShow();
+	/*if (GET_KEYDOWN(Key::F1))
+		Collider::ToggleShow();*/
 
 	// 1. 이번 프레임 검사할 것만 레이어별 통에 (꺼진 것 빼고)
 	for (vector<Collider*>& list : m_byLayer)
@@ -292,6 +292,23 @@ bool CollisionManager::Raycast(Vec2 origin, Vec2 dir, float maxDistance, Raycast
 		if ((layerMask & (1u << layerIndex)) == 0) //1u는 부호없는 1
 			continue;
 
+		const Vec2 centerDelta = collider->GetCenter() - origin;
+		float colliderExtent = 0.f;
+		if (collider->GetType() == ColliderType::Box)
+		{
+			const Vec2 halfSize = GetBoxHalfSize(collider);
+			colliderExtent = halfSize.x + halfSize.y;
+		}
+		else
+		{
+			colliderExtent = GetRadius(collider);
+		}
+
+		const float candidateRange = closestDistance + colliderExtent;
+		if (std::abs(centerDelta.x) > candidateRange ||
+			std::abs(centerDelta.y) > candidateRange)
+			continue;
+
 		RaycastHit realHit;
 		bool isHit = false;
 
@@ -299,12 +316,12 @@ bool CollisionManager::Raycast(Vec2 origin, Vec2 dir, float maxDistance, Raycast
 		{
 			case ColliderType::Box:
 				isHit = Raycast::RayCastBox(
-					origin, dir, maxDistance,
+					origin, dir, closestDistance,
 					static_cast<BoxCollider*>(collider), realHit);
 				break;
 			case ColliderType::Circle:
 				isHit = ::Raycast::RayCastCircle(
-					origin, dir, maxDistance,
+					origin, dir, closestDistance,
 					static_cast<CircleCollider*>(collider), realHit);
 				break;
 		}

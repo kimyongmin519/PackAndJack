@@ -1,5 +1,6 @@
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Animation.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Animation.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Animator.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Animator.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\BankGameScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\BankGameScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\BoxCollider.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\BoxCollider.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Button.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Button.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Camera.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Camera.obj
@@ -9,6 +10,7 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\CollisionManager.cpp;D:\C++Pro
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Component.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Component.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Core.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Core.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GameMap.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GameMap.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GameOverScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GameOverScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GameScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GameScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GDISelector.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GDISelector.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\GridPathFinder.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\GridPathFinder.obj
@@ -16,7 +18,10 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Guard.cpp;D:\C++Project\PackAn
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Input.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Input.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\IrisTransition.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\IrisTransition.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\main.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\main.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\ResultScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\ResultScene.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\SoundSettingsPanel.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\SoundSettingsPanel.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\StageSelectionManager.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\StageSelectionManager.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\StoreGameScene.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\StoreGameScene.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Vec2Tween.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Vec2Tween.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Object.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Object.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Pack.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Pack.obj
@@ -45,3 +50,4 @@ D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Utils.cpp;D:\C++Project\PackAn
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Valuable.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Valuable.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\ViewSwitchNoise.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\ViewSwitchNoise.obj
 D:\C++Project\PackAndJack\PackAndJack\PackAndJack\Window.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\Window.obj
+D:\C++Project\PackAndJack\PackAndJack\PackAndJack\WindowShake.cpp;D:\C++Project\PackAndJack\PackAndJack\PackAndJack\x64\Debug\PackAndJack\WindowShake.obj

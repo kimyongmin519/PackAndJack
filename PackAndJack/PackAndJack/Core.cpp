@@ -5,36 +5,55 @@
 #include "CollisionManager.h"
 #include "SoundManager.h"
 #include "SubWindowManager.h"
+#include <cmath>
 
 void Core::MainUpdate()
 {
 	Time::Update();
 	Input::Update();
+	if (m_chaseWarningActive)
+	{
+		m_chaseWarningElapsed = std::fmod(
+			m_chaseWarningElapsed + Time::GetUnscaledDT(), 1.f);
+
+		const bool warningVisible = m_chaseWarningElapsed < 0.5f;
+		if (warningVisible && !m_chaseWarningVisible)
+			GET_SINGLE(SoundManager)->Play("Emergency");
+
+		m_chaseWarningVisible = warningVisible;
+	}
+	else
+	{
+		m_chaseWarningVisible = false;
+	}
 
 	if (GET_SINGLE(SubWindowManager)->UpdateSettings(Time::GetUnscaledDT()))
+	{
+		GET_SINGLE(SoundManager)->Update();
 		return;
+	}
 
 	m_viewSwitchNoise.Update(Time::GetUnscaledDT());
-	// °ÔÀÓ ·ÎÁ÷
+	// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 	GET_SINGLE(SceneManager)->Update();
-	// ¹°¸®: ½×ÀÎ ½Ã°£¸¸Å­ 1/60ÃÊ¾¿(ÈçÇÑ ¹°¸®µéÀÌ ±âº»°ª 60)
+	// ï¿½ï¿½ï¿½ï¿½: ï¿½ï¿½ï¿½ï¿½ ï¿½Ã°ï¿½ï¿½ï¿½Å­ 1/60ï¿½Ê¾ï¿½(ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½âº»ï¿½ï¿½ 60)
 	m_physicsAccum += fDT;
 	while (m_physicsAccum >= FIXED_DT)
 	{
-		// Èû -> ¼Óµµ -> À§Ä¡ (ÀÌ°É ÀûºÐÇÑ´Ù°í ÇÑ´Ù)
+		// ï¿½ï¿½ -> ï¿½Óµï¿½ -> ï¿½ï¿½Ä¡ (ï¿½Ì°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ñ´Ù°ï¿½ ï¿½Ñ´ï¿½)
 		GET_SINGLE(SceneManager)->FixedUpdate(FIXED_DT);
-		// °ãÄ§ -> ¹Ð¾î³»±â(Resolve) -> Enter/Stay/Exit
+		// ï¿½ï¿½Ä§ -> ï¿½Ð¾î³»ï¿½ï¿½(Resolve) -> Enter/Stay/Exit
 		GET_SINGLE(CollisionManager)->Update();
 		m_physicsAccum -= FIXED_DT;
 	}
-	// Áö¿¬ÀÌº¥Æ® Ã³¸®
+	// ï¿½ï¿½ï¿½ï¿½ï¿½Ìºï¿½Æ® Ã³ï¿½ï¿½
 	GET_SINGLE(SceneManager)->Flush();
-	// À§¿¡¼­ ¿äÃ»ÇÑ Sound¿äÃ» ¹Ø¿¡¼­ ¹Þ¾ÆÁÖ±â
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã»ï¿½ï¿½ Soundï¿½ï¿½Ã» ï¿½Ø¿ï¿½ï¿½ï¿½ ï¿½Þ¾ï¿½ï¿½Ö±ï¿½
 	GET_SINGLE(SoundManager)->Update();
 }
 bool Core::Init(HWND hWnd, HWND cctvWnd)
 {
-	//ÄÚ¾î¿¡¼­ ¸Å´ÏÀúµéÀÌ¶û ÁÖÃàÀÌ µÇ´Â ¾ÖµéÀ» Init½ÃÄÑÁØ´Ù.
+	//ï¿½Ú¾î¿¡ï¿½ï¿½ ï¿½Å´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¶ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ç´ï¿½ ï¿½Öµï¿½ï¿½ï¿½ Initï¿½ï¿½ï¿½ï¿½ï¿½Ø´ï¿½.
 	m_hWnd = hWnd;
 	m_hDC = ::GetDC(m_hWnd);
 	::SetStretchBltMode(m_hDC, COLORONCOLOR);
@@ -42,6 +61,7 @@ bool Core::Init(HWND hWnd, HWND cctvWnd)
 
 	Time::Init();
 	GET_SINGLE(ResourceManager)->Init();
+	GET_SINGLE(SoundManager)->Init();
 	GET_SINGLE(SceneManager)->Init();
 	CreateBackBuffer();
 
@@ -51,6 +71,7 @@ bool Core::Init(HWND hWnd, HWND cctvWnd)
 		return false;
 	}
 
+	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 	return true;
 }
 void Core::CleanUp()
@@ -61,6 +82,7 @@ void Core::CleanUp()
 	GET_SINGLE(ResourceManager)->Release();
 	ReleaseBackBuffer();
 	::ReleaseDC(m_hWnd, m_hDC);
+	m_gageShake.Stop();
 }
 
 
@@ -121,7 +143,7 @@ void Core::CreateBackBuffer()
 	m_hOldBackgroundBitmap = static_cast<HBITMAP>(::SelectObject(
 		m_hBackgroundDC, m_hBackgroundBitmap));
 
-	// ¹è°æ ¹é ¹öÆÛ¿¡ ÇÑ¹ø »öÄ¥ÇØÁÖ±ë
+	// ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½Û¿ï¿½ ï¿½Ñ¹ï¿½ ï¿½ï¿½Ä¥ï¿½ï¿½ï¿½Ö±ï¿½
 	{
 		GDISelector bgSelector(m_hBackgroundDC, BrushType::BGBrush);
 
@@ -131,7 +153,7 @@ void Core::CreateBackBuffer()
 			PATCOPY);
 	}
 
-	//// ¸ÖÆ¼ À©µµ¿ì ¹öÀü
+	//// ï¿½ï¿½Æ¼ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 	//m_hBackBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH + MAIN_OFFSET, WINDOW_HEIGHT);
 	//m_hBackDC = ::CreateCompatibleDC(m_hDC);
 	//::SelectObject(m_hBackDC, m_hBackBit);
@@ -140,7 +162,7 @@ void Core::CreateBackBuffer()
 
 void Core::MainRender()
 {
-	// ¹é ¹öÆÛ ÃÊ±âÈ­.
+	// ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê±ï¿½È­.
 	if (m_isPackMode)
 	{
 		::PatBlt(
@@ -157,12 +179,12 @@ void Core::MainRender()
 			SRCCOPY);
 	}
 
-	// µÎ ¸ðµå ¸ðµÎ ¹é ¹öÆÛ¿¡´Â ¸Ê°ú ÀèÀ» ±×¸².
+	// ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½Û¿ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½×¸ï¿½.
 	GET_SINGLE(SceneManager)->Render(m_hBackDC);
 
 	if (m_isPackMode)
 	{
-		// ÆÑ ¸ðµå¿¡¼­´Â ½ÇÁ¦ ¸ÞÀÎ Ã¢¸¸ °Ë°Ô Ç¥½Ã.
+		// ï¿½ï¿½ ï¿½ï¿½å¿¡ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ã¢ï¿½ï¿½ ï¿½Ë°ï¿½ Ç¥ï¿½ï¿½.
 		::PatBlt(
 			m_hDC, 0, 0,
 			WINDOW_WIDTH * SCALE,
@@ -184,16 +206,25 @@ void Core::MainRender()
 
 	if (::GetClientRect(m_hWnd, &mainArea))
 	{
+		if (m_chaseWarningActive && m_chaseWarningElapsed < 0.5f)
+		{
+			const Vec2 size = {
+				mainArea.right - mainArea.left,
+				mainArea.bottom - mainArea.top
+			};
+
+			Utils::DrawAlpha(m_hDC, size / 2.f, size, RGB(220, 25, 25), 72);
+		}
+
 		m_viewSwitchNoise.Render(m_hDC, mainArea);
 		GET_SINGLE(SubWindowManager)->RenderSettingsOverlay(m_hDC, mainArea);
 	}
 
 	GET_SINGLE(SceneManager)->NotifyFramePresented();
 
-	//Ã¢ ·»´õ
-	GET_SINGLE(SubWindowManager)->Render();
-
+	//Ã¢ ï¿½ï¿½ï¿½ï¿½
 	DrawCctvWindow();
+	GET_SINGLE(SubWindowManager)->Render();
 }
 
 
@@ -227,7 +258,7 @@ void Core::SetPackMode(bool enabled)
 
 	if (enabled)
 	{
-		// ÀüÈ¯ÇÑ Ã¹ ÇÁ·¹ÀÓ¿¡µµ ÇöÀç ¸¶¿ì½º À§Ä¡ »ç¿ë.
+		// ï¿½ï¿½È¯ï¿½ï¿½ Ã¹ ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ì½º ï¿½ï¿½Ä¡ ï¿½ï¿½ï¿½.
 		m_cctvCenter = Input::GetMousePos();
 	}
 	else
@@ -235,6 +266,7 @@ void Core::SetPackMode(bool enabled)
 		if (::IsWindow(m_hCctvWnd))
 			::ShowWindow(m_hCctvWnd, SW_HIDE);
 	}
+	GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::CctvBattery, false);
 }
 
 void Core::DrawCctvWindow()
@@ -243,21 +275,22 @@ void Core::DrawCctvWindow()
 		|| m_viewSwitchNoise.IsPlaying())
 		return;
 
-	// ¸ÞÀÎ Ã¢ÀÇ ³»ºÎ Å©±â
+	// ï¿½ï¿½ï¿½ï¿½ Ã¢ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Å©ï¿½ï¿½
 	RECT mainClient = {};
 	::GetClientRect(m_hWnd, &mainClient);
 
 	int mainWidth = mainClient.right - mainClient.left;
 	int mainHeight = mainClient.bottom - mainClient.top;
+	const int availableHeight = mainHeight - CCTV_BATTERY_HEIGHT;
 
-	if (mainWidth <= 0 || mainHeight <= 0)
+	if (mainWidth <= 0 || availableHeight <= 0)
 		return;
 
 	int width = std::min(CCTV_WIDTH, mainWidth);
-	int height = std::min(CCTV_HEIGHT, mainHeight);
+	int height = std::min(CCTV_HEIGHT, availableHeight);
 
-	// ¹é ¹öÆÛ ÁÂÇ¥ ¡æ ½ÇÁ¦ Ã¢ ³»ºÎ ÇÈ¼¿ ÁÂÇ¥
-	float outputScaleX = //SCALE °ª¿¡ µû¶ó ½ÇÁ¦ ¹é¹öÆÛ Å©±â¿Í ´Ù¸¦ ¼ö ÀÖ±â ¶§¹®¿¡ ½ºÄÉÀÏ °ª °è»ê.
+	// ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ç¥ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ã¢ ï¿½ï¿½ï¿½ï¿½ ï¿½È¼ï¿½ ï¿½ï¿½Ç¥
+	float outputScaleX = //SCALE ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ Å©ï¿½ï¿½ï¿½ ï¿½Ù¸ï¿½ ï¿½ï¿½ ï¿½Ö±ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½.
 		static_cast<float>(mainWidth) / WINDOW_WIDTH;
 	float outputScaleY =
 		static_cast<float>(mainHeight) / WINDOW_HEIGHT;
@@ -266,20 +299,20 @@ void Core::DrawCctvWindow()
 	int centerY =
 		(int)std::lround(m_cctvCenter.y * outputScaleY);
 
-	// CCTV°¡ ¸ÞÀÎ È­¸é ¹ÛÀ¸·Î ³ª°¡Áö ¾Êµµ·Ï.
+	// CCTVï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È­ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Êµï¿½ï¿½ï¿½.
 	int left = std::clamp(
 		centerX - width / 2,
 		0, mainWidth - width);
 
 	int top = std::clamp(
 		centerY - height / 2,
-		0, mainHeight - height);
+		CCTV_BATTERY_HEIGHT, mainHeight - height);
 
-	// ¸ÞÀÎ Ã¢ ³»ºÎ ÁÂÇ¥ ¡æ ¸ð´ÏÅÍ È­¸é ÁÂÇ¥
+	// ï¿½ï¿½ï¿½ï¿½ Ã¢ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ç¥ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ È­ï¿½ï¿½ ï¿½ï¿½Ç¥
 	POINT windowPosition = { left, top };
 	::ClientToScreen(m_hWnd, &windowPosition);
 
-	// ½ÇÁ¦ À§Ä¡³ª Å©±â°¡ ´Þ¶óÁ³À» ¶§¸¸ Ã¢ ÀÌµ¿
+	// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ Å©ï¿½â°¡ ï¿½Þ¶ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ã¢ ï¿½Ìµï¿½
 	RECT currentRect = {};
 	::GetWindowRect(m_hCctvWnd, &currentRect);
 
@@ -288,6 +321,18 @@ void Core::DrawCctvWindow()
 		currentRect.top != windowPosition.y ||
 		currentRect.right - currentRect.left != width ||
 		currentRect.bottom - currentRect.top != height;
+
+	const HWND batteryWindow =
+		GET_SINGLE(SubWindowManager)->GetWindow(SubWindowType::CctvBattery);
+
+	if (positionChanged || !::IsWindowVisible(batteryWindow))
+	{
+		::SetWindowPos(
+			batteryWindow, nullptr,
+			windowPosition.x, windowPosition.y - CCTV_BATTERY_HEIGHT,
+			width, CCTV_BATTERY_HEIGHT,
+			SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+	}
 
 	if (positionChanged || !::IsWindowVisible(m_hCctvWnd))
 	{
@@ -301,7 +346,7 @@ void Core::DrawCctvWindow()
 			SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
 	}
 
-	// CCTV ¾Æ·¡¿¡ ÇØ´çÇÏ´Â ¹é ¹öÆÛ ¿µ¿ª
+	// CCTV ï¿½Æ·ï¿½ï¿½ï¿½ ï¿½Ø´ï¿½ï¿½Ï´ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 	float sourceScaleX =
 		static_cast<float>(WINDOW_WIDTH) / mainWidth;
 
@@ -336,10 +381,26 @@ void Core::DrawCctvWindow()
 	::ReleaseDC(m_hCctvWnd, cctvDC);
 }
 
+void Core::PlayWindowShake(HWND window, float duration, float amplitude)
+{
+	m_windowShake.Play(window, duration, amplitude);
+}
+
+void Core::SetGageShake(float detection)
+{
+	const HWND gageWindow =
+		GET_SINGLE(SubWindowManager)->GetWindow(SubWindowType::Gage);
+
+	constexpr float MAX_GAGE_SHAKE = 10.f;
+	m_gageShake.SetContinuous(gageWindow, detection * MAX_GAGE_SHAKE);
+}
+
 void Core::GameLoop()
 {
 	MainUpdate();
 	MainRender();
+	m_windowShake.Update(Time::GetUnscaledDT());
+	m_gageShake.Update(Time::GetUnscaledDT());
 }
 
 

@@ -12,6 +12,9 @@
 #include "SubWindowManager.h"
 #include "SightBuilder.h"
 #include "PlayerController.h"
+#include "SoundManager.h"
+#include "SceneManager.h"
+#include <iterator>
 #include <cmath>
 #include <numbers>
 
@@ -26,12 +29,13 @@ void GameScene::Init()
     // 맵
     m_map = AddObject<GameMap>(Layer::BackGround);
 
+    const GameStageConfig config = GetStageConfig();
+    m_timeStarLimitSeconds = config.timeStarLimitSeconds;
     auto filePath =
         GET_SINGLE(ResourceManager)->GetResPath()
         / L"Texture"
         / L"Map"
-        / L"Store_Map"
-        / L"Store_Map_View.json";
+        / config.mapFileName;
 
     if (!m_map->Load(filePath))
     {
@@ -53,6 +57,10 @@ void GameScene::Init()
         Layer::Player, Layer::Obstacle, true);
     GET_SINGLE(CollisionManager)->SetLayerCollision(
         Layer::Player, Layer::Enemy, true);
+    GET_SINGLE(CollisionManager)->SetLayerCollision(
+        Layer::Enemy, Layer::Enemy, true);
+    GET_SINGLE(CollisionManager)->SetLayerCollision(
+        Layer::Enemy, Layer::Obstacle, true);
 
     m_player = AddObject<PlayerController>(Layer::Default);
     m_player->SetViewChangedCallback(
@@ -74,16 +82,33 @@ void GameScene::Init()
 
     m_jack = m_player->GetJack();
     m_jackCollider = m_jack->GetComponent<CircleCollider>();
+    m_escapePos = m_jack->GetPos();
 
-    Guard& guard = SpawnGuard(10, 7);
-    SetGuardPatrol(guard, { { 1, 1 }, { 18, 1},{ 18, 13 }, { 1, 13 } });
-    
-    SpawnVaulable();
+    m_isChasing = false;
+    m_chaseRepathRemaining = 0.f;
+    m_isCaught = false;
+    m_jack->SetGuardContactCallback([this]()
+        {
+            if (m_isChasing && !m_isCaught)
+            {
+                m_isCaught = true;
+                GET_SINGLE(Core)->SetChaseWarning(false);
+                std::cout << "CAUGHT!" << std::endl;
+            }
+        });
+    SpawnStageGuards();
+    SpawnStageValuables();
+   
     m_collectedMoney = 0;
+    m_totalMoney = 0;
+    m_stageElapsed = 0.f;
+    GET_SINGLE(SceneManager)->SetStageResult({});
+
     for (Valuable* valuable : m_valuables)
     {
         m_totalMoney += valuable->GetValue();
     }
+
     m_isCleared = false;
 
     GET_SINGLE(SubWindowManager)->SetVisible(
@@ -94,21 +119,21 @@ void GameScene::Init()
         SubWindowType::Collection, true);
     GET_SINGLE(SubWindowManager)->SetVisible(
         SubWindowType::Settings, true);
-}
+    GET_SINGLE(SubWindowManager)->SetVisible(
+        SubWindowType::Gage, true);
 
-void GameScene::SpawnVaulable()
-{
-    CreateValuableAtTile(9, 7, ValuableType::Ramen,32,32);
-    CreateValuableAtTile(2, 4, ValuableType::Ramen, 32, 24);
-    CreateValuableAtTile(12, 3, ValuableType::Money);
+    //BGM 재생
+    GET_SINGLE(SoundManager)->PlayBGM(config.bgmFileName);
 }
 
 void GameScene::OnRelease()
 {
     if (m_player != nullptr)
         m_player->SetViewChangedCallback(nullptr);
+    m_jack->SetGuardContactCallback(nullptr);
 
     GET_SINGLE(Core)->SetPackMode(false);
+    GET_SINGLE(Core)->SetChaseWarning(false);
 
     m_activeCam = nullptr;
     m_player = nullptr;
@@ -120,6 +145,9 @@ void GameScene::OnRelease()
 
     for (Valuable* item : m_valuables)
         item->SetCollectedCallback(nullptr);
+
+    GET_SINGLE(Core)->SetGageShake(0.f);
+    GET_SINGLE(SoundManager)->StopBGM();
 }
 
 void GameScene::OnRenderSubWindow(SubWindowType type, HDC hdc, const RECT& area)
@@ -134,6 +162,12 @@ void GameScene::OnRenderSubWindow(SubWindowType type, HDC hdc, const RECT& area)
         break;
     case SubWindowType::Collection:
         RenderCollectionContect(hdc, area);
+        break;
+    case SubWindowType::Gage:
+        RenderGageContent(hdc, area);
+        break;
+    case SubWindowType::CctvBattery:
+        RenderCctvBatteryContent(hdc, area);
         break;
     default:
         break;
@@ -196,7 +230,6 @@ void GameScene::RenderPovContent(HDC hdc, const RECT& area)
             DT_CENTER | DT_WORDBREAK);
     }
 }
-
 void GameScene::RenderItemContent(HDC hdc, const RECT& area)
 {
     if (m_jack == nullptr)
@@ -253,7 +286,6 @@ void GameScene::RenderItemContent(HDC hdc, const RECT& area)
 
     // 제목 아래부터 장비 이름 위까지는 아이콘 영역으로 비워둔다.
 }
-
 void GameScene::RenderCollectionContect(HDC hdc, const RECT& area)
 {
     const LONG width = area.right - area.left;
@@ -277,6 +309,92 @@ void GameScene::RenderCollectionContect(HDC hdc, const RECT& area)
             textSize, countStr.c_str(),
             RGB(225, 225, 0));
     }
+
+    if (m_totalMoney > 0)
+    {
+        const int requiredMoney = m_totalMoney / 2 + m_totalMoney % 2;
+        const wchar_t* statusText = nullptr;
+
+        if (m_collectedMoney >= m_totalMoney)
+            statusText = L"전부 채웠다!";
+        else if (m_collectedMoney >= requiredMoney)
+            statusText = L"이제부터 탈출 가능!";
+
+        if (statusText != nullptr)
+        {
+            GDISelector descriptionSelector(hdc, FontType::Description);
+            Utils::DrawTextColorBox(hdc,
+                { centerX, area.top + (height * 0.82f) },
+                { width - 20.f, 28.f }, statusText,
+                RGB(255, 255, 255));
+        }
+    }
+}
+void GameScene::RenderGageContent(HDC hdc, const RECT& area)
+{
+    const RECT track = {
+        area.left + 12,
+        area.top + 10,
+        area.right - 12,
+        area.bottom - 10
+    };
+
+    const float detection = m_jack->GetDetection();
+    const LONG trackWidth = track.right - track.left;
+    LONG fillWidth = static_cast<LONG>(trackWidth * detection);
+    
+    if (m_isChasing)
+        fillWidth = trackWidth;
+
+    HBRUSH trackBrush = GET_SINGLE(ResourceManager)->GetBrush(BrushType::Black);
+    ::FillRect(hdc, &track, trackBrush);
+
+    if (m_jack == nullptr)
+        return;
+
+    if (fillWidth == 0)
+        return;
+
+    RECT fill = track;
+    fill.right = fill.left + fillWidth;
+
+    const int green = static_cast<int>(207.f + (54.f - 207.f) * detection);
+    const int blue = static_cast<int>(120.f + (48.f - 120.f) * detection);
+
+    HBRUSH fillBrush = ::CreateSolidBrush(RGB(238, green, blue));
+    if (fillBrush == nullptr)
+        return;
+
+    ::FillRect(hdc, &fill, fillBrush);
+    ::DeleteObject(fillBrush);
+}
+void GameScene::RenderCctvBatteryContent(HDC hdc, const RECT& area)
+{
+    if (m_player == nullptr)
+        return;
+
+    const RECT track = {
+        area.left + 8,
+        area.top + 4,
+        area.right - 8,
+        area.bottom - 4
+    };
+
+    ResourceManager* resources = GET_SINGLE(ResourceManager);
+    HBRUSH trackBrush = resources->GetBrush(BrushType::Black);
+    ::FillRect(hdc, &track, trackBrush);
+
+    const float battery = m_player->GetCctvBattery();
+    const LONG trackWidth = track.right - track.left;
+    const LONG fillWidth = static_cast<LONG>(trackWidth * battery);
+    if (fillWidth <= 0)
+        return;
+
+    RECT fill = track;
+    fill.right = fill.left + fillWidth;
+
+    HBRUSH fillBrush = resources->GetBrush(BrushType::TitleBackground);
+    ::FillRect(hdc, &fill, fillBrush);
 }
 
 void GameScene::OnValuableCollected(Valuable* valuable)
@@ -288,16 +406,46 @@ void GameScene::OnValuableCollected(Valuable* valuable)
     m_jack->PlayCollectAnimation();
 
     std::cout << m_collectedMoney << " / " << m_totalMoney << std::endl;
-
-    if (m_totalMoney > 0 && m_collectedMoney == m_totalMoney)
-    {
-        m_isCleared = true;
-        std::cout << "CLEAR!" << std::endl;
-    }
+    GET_SINGLE(SoundManager)->Play("Get");
 }
 
 void GameScene::OnUpdate()
 {
+    if (m_isCaught)
+    {
+        GET_SINGLE(SceneManager)->LoadScene(L"GameOver");
+        return;
+    }
+    if (m_isCleared)
+        return;
+
+    if (m_isChasing || m_viewMode != ViewMode::Jack)
+    {
+        m_jackSightWorldPoints.clear();
+        m_jackNearSightWorldPoints.clear();
+    }
+    else
+    {
+        UpdateJackSightCache();
+    }
+
+    m_stageElapsed += fDT;
+
+    if (CanEscape())
+    {
+        m_isCleared = true;
+
+        GET_SINGLE(SceneManager)->SetStageResult({
+            m_collectedMoney,
+            m_totalMoney,
+            m_stageElapsed,
+            m_timeStarLimitSeconds
+            });
+
+        GET_SINGLE(SceneManager)->TransitionTo(L"Result");
+        return;
+    }
+
     int observerCount = 0;
     Guard* debugGuard = nullptr;
 
@@ -315,33 +463,109 @@ void GameScene::OnUpdate()
     }
 
     if (m_jack != nullptr)
+    {
         m_jack->UpdateDetection(observerCount, fDT);
+        if (m_jack->GetDetection() > 0.2f)
+            GET_SINGLE(Core)->SetGageShake(m_jack->GetDetection());
+        if (m_isChasing)
+        {
+            GET_SINGLE(Core)->SetGageShake(1.f);
+        };
 
-    if (!Input::GetKeyDown(Key::F8) ||
+
+        if (!m_isChasing && m_jack->GetDetection() >= 1.f)
+        {
+            m_isChasing = true;
+            
+            GET_SINGLE(Core)->SetChaseWarning(true);
+            Time::HitStop(0.5f);
+            GET_SINGLE(Core)->PlayWindowShake(GET_SINGLE(Core)->GetHwnd(), 0.5f,35);
+            GET_SINGLE(SoundManager)->Play("Spotlight");
+            GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\Chase_Bgm.mp3");
+        }
+    }
+    if (m_isChasing && m_jack != nullptr)
+    {
+        UpdateGuardChase();
+        return;
+    }
+
+    //테스트 단축키들
+    /*if (!Input::GetKeyDown(Key::F8) ||
         debugGuard == nullptr || m_activeCam == nullptr)
         return;
 
     const Vec2 goalWorld =
         m_activeCam->ScreenToWorld(Input::GetMousePos());
-
     m_pathFinder.FindPath(debugGuard->GetPos(), goalWorld, m_debugPath);
-    debugGuard->SetPath(m_debugPath);
+    debugGuard->SetPath(m_debugPath);*/
+}
+
+void GameScene::UpdateGuardChase()
+{
+    m_chaseRepathRemaining -= fDT;
+    if (m_chaseRepathRemaining > 0.f)
+        return;
+
+    constexpr float repathInterval = 0.1f;
+    constexpr float jackRunSpeed = 250.f;
+    constexpr float chaseSpeed = 260.f;
+    m_chaseRepathRemaining = repathInterval;
+
+    const Vec2 jackPos = m_jack->GetPos();
+    for (const auto& object : GetObjects(Layer::Enemy))
+    {
+        auto* guard = dynamic_cast<Guard*>(object.get());
+        if (guard == nullptr || !guard->IsActive() || guard->IsDead())
+            continue;
+
+        guard->SetMoveSpeed(chaseSpeed);
+
+        std::vector<Vec2> path;
+        if (m_pathFinder.FindPath(guard->GetPos(), jackPos, path))
+            path.push_back(jackPos);
+
+        guard->SetPath(path);
+    }
+    m_jack->SetMoveSpeed(jackRunSpeed);
 }
 
 void GameScene::OnRender(HDC hdc)
 {
     bool returnFlag;
     JackSightRender(hdc, returnFlag);
-    //RenderPathGrid(hdc); //테스트 용
-    RenderDebugPath(hdc); //테스트 용 2
-    if (returnFlag) return;
-}
 
+    const int requiredMoney = m_totalMoney / 2 + m_totalMoney % 2;
+    if (m_totalMoney > 0 && m_collectedMoney >= requiredMoney &&
+        m_activeCam != nullptr)
+    {
+        const Vec2 escapeScreenPos = m_activeCam->WorldToScreen(m_escapePos);
+        const Vec2 labelPos = {
+            std::clamp(escapeScreenPos.x, 90.f, WINDOW_WIDTH - 90.f),
+            std::clamp(escapeScreenPos.y - 36.f, 16.f, WINDOW_HEIGHT - 16.f)
+        };
+        if (escapeScreenPos.x >= 0.f && escapeScreenPos.x <= WINDOW_WIDTH &&
+            escapeScreenPos.y >= 0.f && escapeScreenPos.y <= WINDOW_HEIGHT)
+        {
+            GDISelector fontSelector(hdc, FontType::DefaultSmall);
+            Utils::DrawTextColorBox(hdc,
+                labelPos,
+                { 180.f, 32.f }, L"탈출하는 곳",
+                RGB(255, 255, 0));
+        }
+    }
+
+    if (returnFlag)
+        return;
+
+    //RenderPathGrid(hdc); //test
+    //RenderDebugPath(hdc); //test 2
+}
 void GameScene::JackSightRender(HDC hdc, bool& returnFlag)
 {
     returnFlag = true;
-    if (m_viewMode != ViewMode::Jack || m_player == nullptr ||
-        m_jack == nullptr || m_map == nullptr)
+    if (m_isChasing || m_viewMode != ViewMode::Jack ||
+        m_player == nullptr || m_jack == nullptr || m_map == nullptr)
         return;
 
     HRGN brightRgn = BuildJackSightRegionFinal(0.f);
@@ -498,6 +722,44 @@ void GameScene::CreateValuableAtTile(int column, int row, ValuableType type, int
 
 }
 
+void GameScene::UpdateJackSightCache()
+{
+    if (m_jack == nullptr || m_map == nullptr)
+    {
+        m_jackSightWorldPoints.clear();
+        m_jackNearSightWorldPoints.clear();
+        return;
+    }
+
+    constexpr float SIGHT_RADIUS = 100.f;
+    constexpr int NEAR_STEP_COUNT = 90;
+    constexpr float FLASHLIGHT_DISTANCE = 500.f;
+    constexpr float FLASHLIGHT_ANGLE = 60.f;
+    constexpr int FLASHLIGHT_STEP_COUNT = 40;
+
+    const Vec2 origin = m_jack->GetPos();
+    m_jackNearSightWorldPoints = SightBuilder::Build(
+        origin,
+        180.f,
+        360.f,
+        SIGHT_RADIUS,
+        NEAR_STEP_COUNT,
+        m_jackCollider);
+
+    if (!m_jack->IsFlashlightEquipped())
+    {
+        m_jackSightWorldPoints.clear();
+        return;
+    }
+
+    m_jackSightWorldPoints = SightBuilder::Build(
+        origin,
+        m_jack->GetAngle() + 90.f,
+        FLASHLIGHT_ANGLE,
+        FLASHLIGHT_DISTANCE,
+        FLASHLIGHT_STEP_COUNT,
+        m_jackCollider);
+}
 std::vector<POINT> GameScene::BuildJackSightPolygon(float surfaceDepth) const
 {
     std::vector<POINT> points;
@@ -506,19 +768,8 @@ std::vector<POINT> GameScene::BuildJackSightPolygon(float surfaceDepth) const
         return points;
 
     constexpr float SIGHT_DISTANCE = 500.f;
-    constexpr float SIGHT_ANGLE = 60.f;
-    constexpr int STEP_COUNT = 40;
-
     const Vec2 origin = m_jack->GetPos();
-    const float lookAngle = m_jack->GetAngle() + 90.f;
-
-    const std::vector<Vec2> worldPoints = SightBuilder::Build(
-        origin,
-        lookAngle,
-        SIGHT_ANGLE,
-        SIGHT_DISTANCE,
-        STEP_COUNT,
-        m_jackCollider);
+    const std::vector<Vec2>& worldPoints = m_jackSightWorldPoints;
 
     if (worldPoints.size() < 2)
         return points;
@@ -561,17 +812,8 @@ std::vector<POINT> GameScene::BuildJackNearSightPolygon(float surfaceDepth) cons
         return points;
 
     constexpr float SIGHT_RADIUS = 100.f;
-    constexpr int STEP_COUNT = 90;
-
     const Vec2 origin = m_jack->GetPos();
-
-    const std::vector<Vec2> worldPoints = SightBuilder::Build(
-        m_jack->GetPos(),
-        180.f,
-        360.f,
-        SIGHT_RADIUS,
-        STEP_COUNT,
-        m_jackCollider);
+    const std::vector<Vec2>& worldPoints = m_jackNearSightWorldPoints;
 
     points.reserve(worldPoints.size());
 
@@ -702,7 +944,7 @@ void GameScene::RenderDebugPath(HDC hdc)
     ::DeleteObject(brush);
 }
 
-Guard& GameScene::SpawnGuard(int column, int row)
+Guard& GameScene::CreateGuard(int column, int row)
 {
     Guard* guard = AddObject<Guard>(Layer::Enemy);
     guard->SetPos(m_pathFinder.CellToWorld(column, row));
@@ -733,4 +975,18 @@ void GameScene::SetGuardPatrol(Guard& guard, const std::vector<POINT>& destinati
     }
 
     guard.SetPath(patrolPath, true);
+}
+
+bool GameScene::CanEscape() const
+{
+    if (m_jack == nullptr || m_totalMoney <= 0)
+        return false;
+
+    const int requiredMoney = m_totalMoney / 2 + m_totalMoney % 2;
+    if (m_collectedMoney < requiredMoney)
+        return false;
+
+    constexpr float escapeRadius = 32.f;
+    const Vec2 offset = m_jack->GetPos() - m_escapePos;
+    return offset.LengthSquared() <= escapeRadius * escapeRadius;
 }

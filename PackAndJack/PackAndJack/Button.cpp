@@ -3,6 +3,7 @@
 #include "Object.h"
 #include "Input.h"
 #include "Core.h"
+#include "SoundManager.h"
 
 bool Button::IsMouseInside() const
 {
@@ -90,7 +91,10 @@ void Button::Update()
 	UpdateVisualScale(clicked);
 
 	if (clicked && m_onClick)
+	{
 		m_onClick();
+		GET_SINGLE(SoundManager)->Play("Button");
+	}
 }
 
 void Button::UpdateVisualScale(bool clicked)

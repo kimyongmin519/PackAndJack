@@ -4,6 +4,13 @@
 #include "GridPathFinder.h"
 #include <vector>
 
+struct GameStageConfig
+{
+    const wchar_t* mapFileName;
+    const wchar_t* bgmFileName;
+    float timeStarLimitSeconds = 60.f;
+};
+
 class Jack;
 class Guard;
 class Pack;
@@ -16,7 +23,6 @@ class GameScene : public Scene
 {
 public:
     void Init() override;
-    void SpawnVaulable();
 
 protected:
     void OnUpdate() override;
@@ -28,16 +34,17 @@ protected:
     void JackSightRender(HDC hdc, bool& retFlag);
     HRGN BuildJackSightRegionFinal(float surfaceDepth) const;
 private:
-    void CreateValuableAtTile(int column, int row, ValuableType type, int bonusX = 0, int bonusY = 0);
-
     void RenderPovContent(HDC hdc, const RECT& area);
     void RenderItemContent(HDC hdc, const RECT& area);
     void RenderCollectionContect(HDC hdc, const RECT& area);
+    void RenderGageContent(HDC hdc, const RECT& area);
+    void RenderCctvBatteryContent(HDC hdc, const RECT& area);
 
     void OnValuableCollected(Valuable* valuable);
 
-    std::vector<POINT> BuildJackSightPolygon(float surfaceDepth = 0.f) const; //Àü¹æ ºÎÃ¤²Ã ½Ã¾ß.
-    std::vector<POINT> BuildJackNearSightPolygon(float surfaceDepth = 0.f) const; //Àü¹æÀ§ ¿øÇü ½Ã¾ß.
+    std::vector<POINT> BuildJackSightPolygon(float surfaceDepth = 0.f) const; //ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã¤ï¿½ï¿½ ï¿½Ã¾ï¿½.
+    std::vector<POINT> BuildJackNearSightPolygon(float surfaceDepth = 0.f) const;
+    void UpdateJackSightCache(); //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ã¾ï¿½.
 
     void SyncPlayerView();
 
@@ -45,10 +52,22 @@ private:
 
     std::vector<Vec2> m_debugPath;
     void RenderDebugPath(HDC hdc);
-    Guard& SpawnGuard(int column, int row);
+    void UpdateGuardChase();
+    bool CanEscape() const;
+
+protected:
+    virtual GameStageConfig GetStageConfig() const abstract;
+    virtual void SpawnStageGuards() abstract;
+    virtual void SpawnStageValuables() abstract;
     void SetGuardPatrol(Guard& guard, const std::vector<POINT>& destinations);
+    void CreateValuableAtTile(int column, int row, ValuableType type, int bonusX = 0, int bonusY = 0);
+    Guard& CreateGuard(int column, int row);
+
+    GameMap* m_map = nullptr;
+    std::vector<Valuable*> m_valuables;
+    int m_collectedMoney = 0;
+    int m_totalMoney = 0;
 private:
-    //¼­ºêÃ¢ °ü·Ã ÇÊµå
     Texture* m_jackIcon = nullptr;
     Texture* m_packIcon = nullptr;
     Texture* m_flashlightIcon = nullptr;
@@ -56,19 +75,23 @@ private:
 private:
     ViewMode m_viewMode = ViewMode::Jack;
     Camera* m_activeCam = nullptr;
+    float m_stageElapsed = 0.f;
+    float m_timeStarLimitSeconds = 60.f;
 
-    //¿ÀºêÁ§Æ®µé
     Jack* m_jack = nullptr;
     CircleCollider* m_jackCollider = nullptr;
+    std::vector<Vec2> m_jackSightWorldPoints;
+    std::vector<Vec2> m_jackNearSightWorldPoints;
     PlayerController* m_player = nullptr;
-    GameMap* m_map = nullptr;
 
-    std::vector<Valuable*> m_valuables;
 
-    int m_collectedMoney = 0;
-    int m_totalMoney = 0;
     bool m_isCleared = false;
+    bool m_isChasing = false;
+    bool m_isCaught = false;
 
-    //ÆÐ¾²
+    //ï¿½ï¿½ï¿?ï¿½ï¿½ï¿½ï¿½
     GridPathFinder m_pathFinder;
+    float m_chaseRepathRemaining = 0.f;
+
+    Vec2 m_escapePos = {};
 };

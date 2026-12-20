@@ -5,6 +5,7 @@
 #include "Time.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
+#include "SoundManager.h"
 #include "Core.h"
 #include "Vec2.h"
 
@@ -21,8 +22,7 @@ void TitleScene::Init()
 	m_logoTex = GET_SINGLE(ResourceManager)->GetTexture(L"Logo");
 
 	InitRender();
-
-
+	GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\Title_Bgm.mp3");
 }
 
 void TitleScene::OnUpdate()
@@ -141,6 +141,9 @@ void TitleScene::OnRenderBackground(HDC hdc)
 
 	::BitBlt(hdc, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT,
 		m_hBackgroundCacheDC, 0, 0, SRCCOPY);
+
+	RECT rt = { 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT };
+	Utils::DrawVignette(hdc, rt, 255);
 }
 
 void TitleScene::OnRelease()

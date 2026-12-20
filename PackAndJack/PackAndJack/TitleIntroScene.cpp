@@ -5,6 +5,7 @@
 #include "SceneManager.h"
 #include "ResourceManager.h"
 #include "Texture.h"
+#include "SoundManager.h"
 
 void TitleIntroScene::Init()
 {
@@ -27,6 +28,8 @@ void TitleIntroScene::Init()
 	m_pack->SetMoveSpeed(RUN_SPEED);
 
 	RenderSubSpotlightOne();
+
+	GET_SINGLE(SoundManager)->Play("Spotlight");
 }
 
 void TitleIntroScene::OnUpdate()

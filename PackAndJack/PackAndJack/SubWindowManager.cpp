@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "Button.h"
 #include "ResourceManager.h"
+#include "SoundManager.h"
 #include <dwmapi.h>
 #pragma comment(lib, "dwmapi.lib")
 
@@ -68,7 +69,11 @@ bool SubWindowManager::Init(HINSTANCE instance, HWND mainWnd, const wchar_t* cla
 
 	m_windows[static_cast<int>(SubWindowType::Gage)] =
 		CreateSubWindow(L"Gage",
-			mainRt.left, mainRt.top - 75.f, WINDOW_WIDTH / 2, 50.f);
+			mainRt.left, mainRt.top - 60.f, WINDOW_WIDTH, 50.f);
+
+	m_windows[static_cast<int>(SubWindowType::CctvBattery)] =
+		CreateSubWindow(L"CctvBattery", mainRt.left, mainRt.top,
+			CCTV_WIDTH, CCTV_BATTERY_HEIGHT);
 
 	for (HWND window : m_windows)
 	{
@@ -88,6 +93,8 @@ bool SubWindowManager::Init(HINSTANCE instance, HWND mainWnd, const wchar_t* cla
 	m_settingsButton = m_settingsButtonOwner->AddComponent<Button>();
 	m_settingsButton->SetInputWindow(GetWindow(SubWindowType::Settings));
 	m_settingsButton->SetClickCallback([this]() { ToggleSettingsPanel(); });
+	m_soundSettingsPanel = std::make_unique<SoundSettingsPanel>();
+	m_soundSettingsPanel->Init(GetWindow(SubWindowType::SettingsPanel));
 
 	return true;
 }
@@ -97,6 +104,12 @@ bool SubWindowManager::UpdateSettings(float dt)
 	const bool wasOpen = m_settingsOpen;
 	if (m_settingsButton != nullptr)
 		m_settingsButton->Update();
+
+	if (m_settingsOpen)
+	{
+		m_recElapsed = std::fmod(m_recElapsed + dt, 1.f);
+		m_soundSettingsPanel->Update();
+	}
 
 	if (m_settingsOpen && GET_KEYDOWN(Key::ESC))
 		CloseSettingsPanel();
@@ -137,6 +150,7 @@ void SubWindowManager::ToggleSettingsPanel()
 		panelWidth, panelHeight, SWP_NOACTIVATE | SWP_SHOWWINDOW))
 		return;
 
+	m_soundSettingsPanel->Layout(panelWidth, panelHeight);
 	m_settingsOpen = true;
 	m_recElapsed = 0.f;
 }
@@ -220,9 +234,12 @@ void SubWindowManager::RenderWindow(SubWindowType type)
 	HBRUSH backgroundBrush = GET_SINGLE(ResourceManager)->GetBrush(BrushType::BGBrush);
 	
 	::FillRect(hdc, &area, backgroundBrush);
+
 	if (type == SubWindowType::Settings)
 		RenderSettingsButton(hdc);
-	else if (type != SubWindowType::SettingsPanel)
+	else if (type == SubWindowType::SettingsPanel)
+		m_soundSettingsPanel->Render(hdc);
+	else
 		m_curScene->RenderSubWindow(type, hdc, area);
 
 	::ReleaseDC(wnd, hdc);
@@ -267,6 +284,7 @@ void SubWindowManager::SetScene(Scene* scene)
 	SetVisible(SubWindowType::Collection, false);
 	SetVisible(SubWindowType::LeftArrow, false);
 	SetVisible(SubWindowType::RightArrow, false);
+	SetVisible(SubWindowType::Gage, false);
 
 	// 설정창은 활성 씬이 있으면 표시.
 	SetVisible(SubWindowType::Settings, scene != nullptr);
@@ -275,6 +293,7 @@ void SubWindowManager::SetScene(Scene* scene)
 void SubWindowManager::Release()
 {
 	CloseSettingsPanel();
+	m_soundSettingsPanel.reset();
 	m_settingsButton = nullptr;
 	m_settingsButtonTex = nullptr;
 	m_settingsButtonOwner.reset();
@@ -291,4 +310,16 @@ void SubWindowManager::Release()
 	m_instance = nullptr;
 	m_mainWindow = nullptr;
 	m_className = nullptr;
+}
+
+void SubWindowManager::ChangeVolumeLevel(bool isBgm, int delta)
+{
+	int& level = isBgm ? m_bgmVolumeLevel : m_sfxVolumeLevel;
+	level = std::clamp(level + delta, 0, MAX_VOLUME_LEVEL);
+
+	const float volume = static_cast<float>(level) / MAX_VOLUME_LEVEL;
+	if (isBgm)
+		GET_SINGLE(SoundManager)->SetBGMVolume(volume);
+	else
+		GET_SINGLE(SoundManager)->SetSFXVolume(volume);
 }

@@ -2,6 +2,7 @@
 #include "Object.h"
 #include "CircleCollider.h"
 #include "Enums.h"
+#include <functional>
 
 class Camera;
 class Texture;
@@ -18,7 +19,14 @@ public:
     void SetCamera(const Camera* camera);
     void UpdateDetection(int observerCount, float deltaTime);
     float GetDetection() const { return m_detection; }
+
+    void OnCollisionEnter(Collider* other) override;
+    void OnCollisionStay(Collider* other) override;
 public:
+    void SetMoveSpeed(float moveSpeed)
+    {
+        m_moveSpeed = moveSpeed;
+    }
     void SetMoveEnabled(bool enabled)
     {
         m_moveEnabled = enabled;
@@ -35,6 +43,10 @@ public:
     {
         return m_moveEnabled &&
             m_equippedItem == EquimentType::MoneyBag;
+    }
+    void SetGuardContactCallback(const std::function<void()>& callback)
+    {
+        m_guardContactCallback = callback;
     }
 private:
     const Camera* m_camera = nullptr;
@@ -53,5 +65,7 @@ private:
     Texture* m_moneyBagTex = nullptr;
 
     void RenderEquipment(HDC hdc);
+
+    std::function<void()> m_guardContactCallback;
 };
 

@@ -3,7 +3,7 @@
 #include "Enums.h"
 #include <functional>
 
-static constexpr float INTERACT_DISTANCE = 100.f;
+static constexpr float INTERACT_DISTANCE = 75.f;
 
 static constexpr float PROGRESS_BAR_WIDTH = 64.f;
 static constexpr float PROGRESS_BAR_HEIGHT = 8.f;

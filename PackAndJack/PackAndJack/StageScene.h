@@ -29,5 +29,7 @@ private:
 	Button* m_leftArrowBtn = nullptr;
 	Button* m_rightArrowBtn = nullptr;
 	const Texture* m_arrowTex = nullptr;
+	const Texture* m_filledStarTex = nullptr;
+	const Texture* m_emptyStarTex = nullptr;
 };
 

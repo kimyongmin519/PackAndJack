@@ -31,8 +31,8 @@ public:
 
 private:
     static constexpr std::array<StageInfo, 2> STAGES = { {
-        { L"상점", L"MainGame", L"Post_Store" },
-        { L"준비 중", nullptr, L"Post_Store_Locked" }
+        { L"편의점", L"Store", L"Post_Store" },
+        { L"은행", L"Bank", L"Post_Bank"}
     } };
 
     std::size_t m_selectedIndex = 0;

@@ -64,6 +64,7 @@ enum class SubWindowType
 	RightArrow,
 	SettingsPanel,
 	Gage,
+	CctvBattery,
 	END
 };
 

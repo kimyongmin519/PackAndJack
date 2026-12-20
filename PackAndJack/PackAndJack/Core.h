@@ -1,6 +1,7 @@
 #pragma once
 #include "Vec2.h"
 #include "ViewSwitchNoise.h"
+#include "WindowShake.h"
 
 class Core
 {
@@ -9,12 +10,15 @@ public:
 	bool Init(HWND hWnd, HWND cctvWnd);
 	void GameLoop();
 	void CleanUp();
+	void PlayWindowShake(HWND window, float duration = 0.3f, float amplitude = 12.f);
+	void SetGageShake(float detection);
 private:
 	void MainUpdate();
 	void MainRender();
 	void DrawSubWindow(HWND hWnd);
 	void CreateBackBuffer();
 	void ReleaseBackBuffer();
+
 public:
 	HWND GetHwnd() const { return m_hWnd; }
 	HDC  GetMainDC() const { return m_hDC; }
@@ -38,6 +42,12 @@ public:
 	{
 		m_viewSwitchNoise.Play();
 	}
+	void SetChaseWarning(bool active)
+	{
+		m_chaseWarningActive = active;
+		m_chaseWarningElapsed = 0.f;
+		m_chaseWarningVisible = false;
+	}
 private:
 	void DrawCctvWindow();
 private:
@@ -54,14 +64,14 @@ private:
 	HDC m_hBackgroundDC = nullptr;
 	HBITMAP m_hBackgroundBitmap = nullptr;
 	HBITMAP m_hOldBackgroundBitmap = nullptr;
-	// ºñÆ®¸Ê
+	// ï¿½ï¿½Æ®ï¿½ï¿½
 	HBITMAP m_hBackBit = nullptr;
 	HBITMAP m_hOldBackBit = nullptr;
 	HDC		m_hBackDC = nullptr;
 	HWND	m_hWnd;
 	HDC		m_hDC;
 
-	//¼­ºêÃ¢
+	//ï¿½ï¿½ï¿½ï¿½Ã¢
 	HWND m_hCctvWnd = nullptr;
 
 	Vec2 m_cctvCenter = {};
@@ -69,6 +79,13 @@ private:
 	//Object m_obj;
 
 	ViewSwitchNoise m_viewSwitchNoise;
-private:
 	bool m_isPackMode = false;
+
+	bool m_chaseWarningActive = false;
+	float m_chaseWarningElapsed = 0.f;
+	bool m_chaseWarningVisible = false;
+
+	// private
+	WindowShake m_windowShake;
+	WindowShake m_gageShake;
 };

@@ -7,6 +7,8 @@
 #include "Rigidbody.h"
 #include "Core.h"
 #include "Animator.h"
+#include "SoundManager.h"
+#include "Guard.h"
 
 Jack::Jack()
 {
@@ -52,8 +54,8 @@ Jack::Jack()
 
 void Jack::UpdateDetection(int observerCount, float deltaTime)
 {
-    constexpr float fillTimePerGuard = 1.5f;
-    constexpr float drainTime = 2.f;
+    constexpr float fillTimePerGuard = 1.f;
+    constexpr float drainTime = 20.f;
 
     const float rate = observerCount > 0
         ? static_cast<float>(observerCount) / fillTimePerGuard
@@ -108,9 +110,15 @@ void Jack::Render(HDC hdc)
 void Jack::ToggleItem()
 {
     if (IsFlashlightEquipped())
+    {
         m_equippedItem = EquimentType::MoneyBag;
+        GET_SINGLE(SoundManager)->Play("BackPack");
+    }
     else
+    {
         m_equippedItem = EquimentType::Flashlight;
+        GET_SINGLE(SoundManager)->Play("Flashlight_On");
+    }
 
 }
 
@@ -148,4 +156,16 @@ void Jack::RenderEquipment(HDC hdc)
 
     Utils::DrawTextureRotated(hdc, equipmentTex, screenPosition,
         screenSize, GetAngle());
+}
+
+void Jack::OnCollisionEnter(Collider* other)
+{
+    OnCollisionStay(other);
+}
+
+void Jack::OnCollisionStay(Collider* other)
+{
+    auto* guard = dynamic_cast<Guard*>(other->GetOwner());
+    if (guard != nullptr && !guard->IsDead() && m_guardContactCallback)
+        m_guardContactCallback();
 }

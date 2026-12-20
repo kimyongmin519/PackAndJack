@@ -6,10 +6,11 @@
 #include "RhythmObj.h"
 #include "Core.h"
 #include "SubWindowManager.h"
+#include "SoundManager.h"
 
 void StageScene::Init()
 {
-	//¹öÆ°
+	//ï¿½ï¿½Æ°
 	Object* btnObj = AddObject<Object>(Layer::Default);
 	btnObj->SetPos({WINDOW_WIDTH * 0.5f,WINDOW_HEIGHT * 0.8f});
 	btnObj->SetSize({ 260.f, 90.f });
@@ -21,10 +22,13 @@ void StageScene::Init()
 			const StageInfo& stage = m_stageSelection.GetSelectedStage();
 
 			if (stage.sceneKey != nullptr)
+			{
+				GET_SINGLE(SceneManager)->SetRetryScene(stage.sceneKey);
 				GET_SINGLE(SceneManager)->TransitionTo(stage.sceneKey);
+			}
 		});
 
-	//Àè,ÆÑ
+	//ï¿½ï¿½,ï¿½ï¿½
 	RhythmObj* jack = AddObject<RhythmObj>(Layer::Default);
 	jack->SetAngle(10.f);
 	jack->SetTexture(GET_SINGLE(ResourceManager)->GetTexture(L"Jack_Visual"));
@@ -37,8 +41,10 @@ void StageScene::Init()
 	pack->SetPos({ WINDOW_WIDTH - 85, WINDOW_HEIGHT * 0.785f });
 	pack->StartRhythm({ 525.f, 745.f });
 
-	//¹öÆ°
+	//ï¿½ï¿½Æ°
 	m_arrowTex = GET_SINGLE(ResourceManager)->GetTexture(L"Arrow");
+    m_filledStarTex = GET_SINGLE(ResourceManager)->GetTexture(L"Star_Fill");
+    m_emptyStarTex = GET_SINGLE(ResourceManager)->GetTexture(L"Star_Empty");
 	m_leftArrowBtn = CreateArrowButton(SubWindowType::LeftArrow);
 	if (m_leftArrowBtn != nullptr)
 	{
@@ -60,6 +66,8 @@ void StageScene::Init()
 	InitRender();
 	GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::LeftArrow, m_leftArrowBtn != nullptr);
 	GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::RightArrow, m_rightArrowBtn != nullptr);
+	
+	GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\StageSelect_Bgm.mp3");
 }
 
 void StageScene::OnRenderBackground(HDC hdc)
@@ -160,7 +168,28 @@ void StageScene::OnRender(HDC hdc)
 		const Vec2 textureSize = { preview->GetWidth(), preview->GetHeight() };
 		const float scale = std::min(660.f / textureSize.x, 440.f / textureSize.y);
 
-		Utils::DrawTexture(hdc, preview, previewCenter, textureSize * scale);
+		const Vec2 previewSize = textureSize * scale;
+		Utils::DrawTexture(hdc, preview, previewCenter, previewSize);
+
+		if (stage.sceneKey != nullptr)
+		{
+			const int bestStars = GET_SINGLE(SceneManager)->GetBestStageStars(stage.sceneKey);
+			const Vec2 starSize = { 34.f, 34.f };
+			constexpr float starSpacing = 38.f;
+			const Vec2 firstStar = {
+				previewCenter.x - previewSize.x * 0.5f + 38.f,
+				previewCenter.y - previewSize.y * 0.5f + 38.f
+			};
+
+			for (int i = 0; i < 3; ++i)
+			{
+				const Texture* starTexture = i < bestStars
+					? m_filledStarTex
+					: m_emptyStarTex;
+				const Vec2 starPos = { firstStar.x + i * starSpacing, firstStar.y };
+				Utils::DrawTexture(hdc, starTexture, starPos, starSize);
+			}
+		}
 	}
 
 	if (m_startBtn == nullptr)
@@ -173,7 +202,7 @@ void StageScene::OnRender(HDC hdc)
 	{
 		GDISelector fontSelector(hdc, FontType::Default);
 		Utils::DrawTextColorBox(
-			hdc, pos, owner->GetSize(), L"Àá±è", RGB(255, 255, 255));
+			hdc, pos, owner->GetSize(), L"ìž ê¹€", RGB(255, 255, 255));
 		return;
 	}
 
@@ -187,6 +216,8 @@ void StageScene::OnRelease()
 	m_leftArrowBtn = nullptr;
 	m_rightArrowBtn = nullptr;
 	m_arrowTex = nullptr;
+	m_filledStarTex = nullptr;
+	m_emptyStarTex = nullptr;
 
 	if (m_hBackgroundCacheDC != nullptr && m_hOldBackgroundCacheBitmap != nullptr)
 	{

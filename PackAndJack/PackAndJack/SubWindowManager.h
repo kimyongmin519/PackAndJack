@@ -1,6 +1,7 @@
 #pragma once
 #include "Enums.h"
 #include "Object.h"
+#include "SoundSettingsPanel.h"
 #include <memory>
 
 class Scene;
@@ -55,5 +56,13 @@ private:
 	const Texture* m_settingsButtonTex = nullptr;
 	bool m_settingsOpen = false;
 	float m_recElapsed = 0.f;
+
+	//설정 패널 관련
+	void ChangeVolumeLevel(bool isBgm, int delta);
+
+	static constexpr int MAX_VOLUME_LEVEL = 10;
+	int m_bgmVolumeLevel = MAX_VOLUME_LEVEL;
+	int m_sfxVolumeLevel = MAX_VOLUME_LEVEL;
+	std::unique_ptr<SoundSettingsPanel> m_soundSettingsPanel;
 };
 

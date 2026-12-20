@@ -72,32 +72,84 @@ void GameMap::Render(HDC hdc)
 
 int GameMap::CreateColliders(Scene& scene)
 {
-    int tileWidth = m_tileMapdata.GetTileWidth();
-    int tileHeight = m_tileMapdata.GetTileHeight();
+    const int tileWidth = m_tileMapdata.GetTileWidth();
+    const int tileHeight = m_tileMapdata.GetTileHeight();
+    const int columns = m_tileMapdata.GetColumns();
+    const int rows = m_tileMapdata.GetRows();
 
-    if (tileWidth <= 0 || tileHeight <= 0)
+    if (tileWidth <= 0 || tileHeight <= 0 || columns <= 0 || rows <= 0)
         return 0;
 
     int createdCount = 0;
+    const size_t cellCount = static_cast<size_t>(columns) * rows;
 
     for (int layerIdx = 0; layerIdx < static_cast<int>(TileLayer::END); ++layerIdx)
     {
-        TileLayer layer = static_cast<TileLayer>(layerIdx);
+        const TileLayer layer = static_cast<TileLayer>(layerIdx);
+        std::vector<bool> visited(cellCount, false);
 
-        for (int row = 0; row < m_tileMapdata.GetRows(); ++row)
+        const auto isCollidable = [&](int column, int row)
         {
-            for (int column = 0; column < m_tileMapdata.GetColumns(); ++column)
-            {
-                const TileCell* cell = m_tileMapdata.GetCell(layer, column, row);
+            const TileCell* cell = m_tileMapdata.GetCell(layer, column, row);
+            return cell != nullptr && cell->tileId >= 0 && cell->hasCollision;
+        };
 
-                if (cell == nullptr || cell->tileId < 0 || !cell->hasCollision)
+        for (int row = 0; row < rows; ++row)
+        {
+            for (int column = 0; column < columns; ++column)
+            {
+                const size_t startIndex = static_cast<size_t>(row) * columns + column;
+                if (visited[startIndex] || !isCollidable(column, row))
                     continue;
 
-                Object* obstacle = scene.AddObject<Object>(Layer::Obstacle);
+                int rectangleWidth = 1;
+                while (column + rectangleWidth < columns)
+                {
+                    const size_t index = startIndex + rectangleWidth;
+                    if (visited[index] || !isCollidable(column + rectangleWidth, row))
+                        break;
+                    ++rectangleWidth;
+                }
 
-                Vec2 size = { tileWidth, tileWidth };
-                Vec2 center = { column * tileWidth + (tileWidth * 0.5f),
-                                row * tileHeight + tileHeight * 0.5f
+                int rectangleHeight = 1;
+                while (row + rectangleHeight < rows)
+                {
+                    bool canExtend = true;
+                    for (int x = 0; x < rectangleWidth; ++x)
+                    {
+                        const size_t index =
+                            static_cast<size_t>(row + rectangleHeight) * columns + column + x;
+                        if (visited[index] || !isCollidable(column + x, row + rectangleHeight))
+                        {
+                            canExtend = false;
+                            break;
+                        }
+                    }
+
+                    if (!canExtend)
+                        break;
+
+                    ++rectangleHeight;
+                }
+
+                for (int y = 0; y < rectangleHeight; ++y)
+                {
+                    for (int x = 0; x < rectangleWidth; ++x)
+                    {
+                        const size_t index =
+                            static_cast<size_t>(row + y) * columns + column + x;
+                        visited[index] = true;
+                    }
+                }
+
+                Object* obstacle = scene.AddObject<Object>(Layer::Obstacle);
+                const Vec2 size = {
+                    static_cast<float>(rectangleWidth * tileWidth),
+                    static_cast<float>(rectangleHeight * tileHeight)
+                };
+                const Vec2 center = {
+                    column * static_cast<float>(tileWidth) + size.x * 0.5f,
+                    row * static_cast<float>(tileHeight) + size.y * 0.5f
                 };
 
                 obstacle->SetPos(center);

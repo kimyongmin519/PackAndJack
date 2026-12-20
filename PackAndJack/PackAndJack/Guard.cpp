@@ -6,12 +6,14 @@
 #include "SightBuilder.h"
 #include "CircleCollider.h"
 #include "CollisionManager.h"
+#include "Rigidbody.h"
 
 Guard::Guard()
 {
     m_texture = GET_SINGLE(ResourceManager)->GetTexture(L"Guard");
     m_collider = AddComponent<CircleCollider>(GetSize().x / 2.f);
     m_collider->SetOwner(this);
+    AddComponent<Rigidbody>();
 }
 
 void Guard::Render(HDC hdc)
@@ -32,6 +34,7 @@ void Guard::SetPath(const std::vector<Vec2>& path, bool loop)
     m_loopPath = loop;
     m_nextPointIndex = 0;
     FaceNextPoint();
+    UpdateSight();
 }
 
 bool Guard::CanSeePlayer(const Object& player) const
@@ -94,15 +97,9 @@ void Guard::FaceNextPoint()
 void Guard::RenderSight(HDC hdc) const
 {
     const Vec2 origin = GetPos();
-    const float lookAngle = GetAngle() + 90.f;
-
-    const std::vector<Vec2> worldPoints = SightBuilder::Build(
-        origin,
-        lookAngle, 
-        SIGHT_ANGLE, 
-        SIGHT_DISTANCE, 
-        SIGHT_STEPS, 
-        m_collider);
+    const std::vector<Vec2>& worldPoints = m_sightPoints;
+    if (worldPoints.empty())
+        return;
 
     const Vec2 screenOrigin = m_camera->WorldToScreen(origin);
     const POINT start = {
@@ -153,23 +150,54 @@ void Guard::RenderSight(HDC hdc) const
 
     ::DeleteObject(sightRegion);
 }
-void Guard::Update()
+void Guard::UpdateSight()
 {
-    if (m_nextPointIndex >= m_path.size())
-        return;
-
-    const Vec2 target = m_path[m_nextPointIndex];
-    const Vec2 toTarget = target - GetPos();
-    const float distance = toTarget.Length();
-    const float moveDistance = m_moveSpeed * fDT;
-
-    if (distance <= moveDistance)
+    const Vec2 origin = GetPos();
+    if (m_camera != nullptr)
     {
-        SetPos(target);
-        ++m_nextPointIndex;
-        FaceNextPoint();
-        return;
+        const Vec2 viewLeftTop = m_camera->GetViewLeftTopWorld();
+        const Vec2 viewSize = m_camera->GetViewSize();
+        if (origin.x < viewLeftTop.x - SIGHT_DISTANCE ||
+            origin.x > viewLeftTop.x + viewSize.x + SIGHT_DISTANCE ||
+            origin.y < viewLeftTop.y - SIGHT_DISTANCE ||
+            origin.y > viewLeftTop.y + viewSize.y + SIGHT_DISTANCE)
+        {
+            m_sightPoints.clear();
+            return;
+        }
     }
 
-    Translate(toTarget.Normalized() * moveDistance);
+    const float lookAngle = GetAngle() + 90.f;
+
+    m_sightPoints = SightBuilder::Build(
+        origin,
+        lookAngle,
+        SIGHT_ANGLE,
+        SIGHT_DISTANCE,
+        SIGHT_STEPS,
+        m_collider);
+}
+
+void Guard::Update()
+{
+    if (m_nextPointIndex < m_path.size())
+    {
+        const Vec2 target = m_path[m_nextPointIndex];
+        const Vec2 toTarget = target - GetPos();
+        const float distance = toTarget.Length();
+        const float moveDistance = m_moveSpeed * fDT;
+
+        if (distance <= moveDistance)
+        {
+            SetPos(target);
+            ++m_nextPointIndex;
+            FaceNextPoint();
+        }
+        else
+        {
+            Translate(toTarget.Normalized() * moveDistance);
+        }
+    }
+
+    UpdateSight();
 }
