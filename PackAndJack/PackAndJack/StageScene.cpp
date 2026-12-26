@@ -64,8 +64,10 @@ void StageScene::Init()
 	}
 
 	InitRender();
-	GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::LeftArrow, m_leftArrowBtn != nullptr);
-	GET_SINGLE(SubWindowManager)->SetVisible(SubWindowType::RightArrow, m_rightArrowBtn != nullptr);
+	GET_SINGLE(SubWindowManager)
+		->SetVisible(SubWindowType::LeftArrow, m_leftArrowBtn != nullptr);
+	GET_SINGLE(SubWindowManager)
+		->SetVisible(SubWindowType::RightArrow, m_rightArrowBtn != nullptr);
 	
 	GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\StageSelect_Bgm.mp3");
 }

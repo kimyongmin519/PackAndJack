@@ -189,7 +189,7 @@ void Guard::Update()
 
         if (distance <= moveDistance)
         {
-            SetPos(target);
+            Translate(toTarget);
             ++m_nextPointIndex;
             FaceNextPoint();
         }
